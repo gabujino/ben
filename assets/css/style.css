@@ -1004,6 +1004,8 @@ body.cat-view .cat-panel { display: block; }
 
 @media (max-width: 480px) {
   /* 좌우가 좁은 화면에서는 댓글 폼을 한 줄씩 쌓아 가로 넘침을 막는다 */
+  .reaction-head { flex-wrap: wrap; gap: 4px 10px; }
+  .reaction-head .note { flex: 1 1 100%; }
   .comment-form { flex-wrap: wrap; }
   .comment-form input,
   .comment-form #commentName,
