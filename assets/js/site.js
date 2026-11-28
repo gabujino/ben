@@ -15,8 +15,8 @@
     return `${y}.${m}.${dd}`;
   };
   const timeAgo = (d, t) => {
-    // 기준: 2026-11-29 07:30
-    const base = new Date("2026-11-29T07:30:00+09:00");
+    // 기준: 2026-11-29 08:25 (시안 발행 시각)
+    const base = new Date("2026-11-29T08:25:00+09:00");
     const at = new Date(`${d}T${t}:00+09:00`);
     const min = Math.max(0, Math.round((base - at) / 60000));
     if (min < 60) return `${min}분 전`;
@@ -54,7 +54,7 @@
       <a href="${url(top.id)}"><h2 class="hero-title ko">${esc(top.title)}</h2></a>
       <p class="hero-lead ko">${esc(top.summary)}</p>
       <div class="meta">
-        <span class="author">${esc(top.author)} 기자</span>
+        <span class="author">${esc(authorLabel(top))}</span>
         <span class="sep"></span>
         <span>${dateKo(top.date)} ${top.time}</span>
         <span class="sep"></span>
@@ -105,7 +105,7 @@
           <div class="d-tag">${esc(opts.tag || a.category)}<span class="dist">· ${esc(a.district)}</span></div>
           <h3 class="ko">${esc(a.title)}</h3>
           <p class="d-sum ko">${esc(a.summary)}</p>
-          <div class="d-meta">${esc(a.author)} 기자 · ${timeAgo(a.date, a.time)} · 조회 ${a.views.toLocaleString()}</div>
+          <div class="d-meta">${esc(authorLabel(a))} · ${timeAgo(a.date, a.time)} · 조회 ${a.views.toLocaleString()}</div>
         </div>
       </a>`;
   }
@@ -123,7 +123,7 @@
           <span class="eco-kicker">${esc(a.category)}</span>
           <h3 class="ko">${esc(a.title)}</h3>
           <p class="eco-sum ko">${esc(a.summary)}</p>
-          <div class="eco-meta">${esc(a.author)} 기자 · ${timeAgo(a.date, a.time)}</div>
+          <div class="eco-meta">${esc(authorLabel(a))} · ${timeAgo(a.date, a.time)}</div>
         </div>
       </a>`).join("");
   }

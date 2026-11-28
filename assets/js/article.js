@@ -150,7 +150,7 @@
       <div class="d-body">
         <div class="d-tag">${esc(a.category)}<span class="dist">· ${esc(a.district)}</span></div>
         <h3 class="ko">${esc(a.title)}</h3>
-        <div class="d-meta">${esc(a.author)} 기자 · ${esc(a.date.replace(/-/g, "."))}</div>
+        <div class="d-meta">${esc(authorLabel(a))} · ${esc(a.date.replace(/-/g, "."))}</div>
       </div>
     </a>`).join("");
 

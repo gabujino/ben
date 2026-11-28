@@ -3,6 +3,46 @@
    창간 준비용 시안 · 2026.11
    ========================================================================= */
 
+/* ---------- 0. Web font: 나눔바른고딕 (NanumBarunGothic) ----------
+   전 페이지 단일 서체. jsDelivr(@kfonts) CDN의 한글 전체 글리프 woff2.
+   CDN 장애 시 로컬 설치본(local) → 시스템 고딕 순으로 대체된다. */
+@font-face {
+  font-family: 'NanumBarunGothic';
+  src: local('NanumBarunGothic'), local('나눔바른고딕'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicUltraLight.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicUltraLight.woff') format('woff');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NanumBarunGothic';
+  src: local('NanumBarunGothic Light'), local('나눔바른고딕 Light'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicLight.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicLight.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NanumBarunGothic';
+  src: local('NanumBarunGothic'), local('나눔바른고딕'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NanumBarunGothic';
+  src: local('NanumBarunGothic Bold'), local('나눔바른고딕 Bold'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff2') format('woff2'),
+       url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff') format('woff');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- 1. Tokens ---------- */
 :root {
   --navy: #0F2942;
@@ -24,8 +64,9 @@
   --red: #C1382C;
   --gold: #C9A227;
 
-  --serif: "Noto Serif CJK KR", "Nanum Myeongjo", "Source Han Serif K", Georgia, "Times New Roman", serif;
-  --sans: "Noto Sans CJK KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  /* 전 페이지 단일 서체: 나눔바른고딕 (본문·제목 구분 없이 통일) */
+  --sans: 'NanumBarunGothic', '나눔바른고딕', sans-serif;
+  --serif: 'NanumBarunGothic', '나눔바른고딕', sans-serif;
 
   --max: 1280px;
   --gutter: 24px;
@@ -37,12 +78,14 @@
 
 /* ---------- 2. Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; font-family: var(--sans); }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
+  max-width: 100%;
+  overflow-x: clip;
   font-size: 16px;
   line-height: 1.7;
   letter-spacing: -0.01em;
@@ -778,6 +821,8 @@ body.cat-view .cat-panel { display: block; }
 
 .article-body-wrap { padding: 30px var(--gutter) 0; }
 .article-layout { display: grid; grid-template-columns: minmax(0, 800px) 300px; gap: 56px; justify-content: space-between; }
+/* 그리드 아이템의 min-width:auto 로 인한 가로 확장(넘침) 방지 */
+.article-layout > * { min-width: 0; }
 .article-body {
   font-size: 17px; line-height: 1.95; color: #1E2C3A; letter-spacing: -0.012em;
   max-width: 800px;
@@ -867,7 +912,7 @@ body.cat-view .cat-panel { display: block; }
   .hero { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .hero-side { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; }
   .hero-side > * { flex: 1 1 260px; }
-  .article-layout { grid-template-columns: 1fr; }
+  .article-layout { grid-template-columns: minmax(0, 1fr); }
   .article-aside { display: none; }
   .footer-top .wrap { grid-template-columns: 1fr 1fr; }
 }
@@ -955,6 +1000,17 @@ body.cat-view .cat-panel { display: block; }
   .eco-grid { grid-template-columns: 1fr; }
   .hero-title { font-size: 23px; }
   .page-head h1 { font-size: 22px; }
+}
+
+@media (max-width: 480px) {
+  /* 좌우가 좁은 화면에서는 댓글 폼을 한 줄씩 쌓아 가로 넘침을 막는다 */
+  .comment-form { flex-wrap: wrap; }
+  .comment-form input,
+  .comment-form #commentName,
+  .comment-form input::placeholder { font-size: 13px; }
+  .comment-form #commentName { flex: 1 1 100%; }
+  .comment-form #commentText { flex: 1 1 100%; }
+  .comment-form .btn { flex: 1 1 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
