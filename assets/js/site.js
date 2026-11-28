@@ -1,0 +1,395 @@
+/* =========================================================
+   부산에코신문 — 홈 화면 스크립트 (시안)
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+  const url = (id) => `article.html?id=${encodeURIComponent(id)}`;
+  const dateKo = (d) => {
+    const [y, m, dd] = d.split("-");
+    return `${y}.${m}.${dd}`;
+  };
+  const timeAgo = (d, t) => {
+    // 기준: 2026-11-29 07:30
+    const base = new Date("2026-11-29T07:30:00+09:00");
+    const at = new Date(`${d}T${t}:00+09:00`);
+    const min = Math.max(0, Math.round((base - at) / 60000));
+    if (min < 60) return `${min}분 전`;
+    if (min < 60 * 24) return `${Math.floor(min / 60)}시간 전`;
+    return `${Math.floor(min / (60 * 24))}일 전`;
+  };
+
+  /* ---------- 날짜 ---------- */
+  const ud = $("#utilDate");
+  if (ud) ud.textContent = SITE.dateText;
+
+  /* ---------- 속보 티커 ---------- */
+  const track = $("#tickerTrack");
+  if (track) {
+    const items = TICKER.map(t =>
+      `<a href="${url(t.id)}">${esc(t.text)}</a>`
+    ).join("");
+    track.innerHTML = items + items; // 무한 루프용 복제
+    track.addEventListener("mouseenter", () => $("#ticker").classList.add("paused"));
+    track.addEventListener("mouseleave", () => $("#ticker").classList.remove("paused"));
+  }
+
+  /* ---------- 1면 톱기사 ---------- */
+  const top = ARTICLES.find(a => a.isTop) || ARTICLES[0];
+  const heroMain = $("#heroMain");
+  if (heroMain) {
+    heroMain.innerHTML = `
+      <a class="kicker ${top.isBreaking ? "breaking" : ""}" href="${url(top.id)}">
+        <span class="bar"></span>${top.isBreaking ? "속보" : "TOP"} · ${esc(top.category)}
+      </a>
+      <a class="hero-photo" href="${url(top.id)}">
+        <img src="assets/img/${top.image}-wide.jpg" alt="${esc(top.title)}" width="1280" height="720">
+        <span class="photo-tag">${esc(top.kicker)}</span>
+      </a>
+      <a href="${url(top.id)}"><h2 class="hero-title ko">${esc(top.title)}</h2></a>
+      <p class="hero-lead ko">${esc(top.summary)}</p>
+      <div class="meta">
+        <span class="author">${esc(top.author)} 기자</span>
+        <span class="sep"></span>
+        <span>${dateKo(top.date)} ${top.time}</span>
+        <span class="sep"></span>
+        <span class="views">${top.views.toLocaleString()}</span>
+      </div>
+      <div class="hero-mini">
+        <div class="hm-head"><span class="dot"></span>지금 부산에서는</div>
+        <ul>${byDate(ARTICLES.filter(a => !a.isOpinion && a.id !== top.id)).slice(4, 7).map(a => `
+          <li><a href="${url(a.id)}">
+            <span class="hm-t ko">${esc(a.title)}</span>
+            <span class="hm-time">${esc(a.time)}</span>
+          </a></li>`).join("")}</ul>
+      </div>`;
+  }
+
+  /* ---------- 주요 기사 리스트 (4건) ---------- */
+  const heroList = $("#heroList");
+  if (heroList) {
+    const picks = byDate(ARTICLES.filter(a => a.id !== top.id && !a.isOpinion)).slice(0, 4);
+    heroList.innerHTML = `<span class="kicker"><span class="bar"></span>주요 기사</span>` +
+      picks.map(a => `
+        <a class="list-item" href="${url(a.id)}">
+          <div>
+            <h3 class="li-title ko">${esc(a.title)}</h3>
+            <p class="li-sum ko">${esc(a.summary)}</p>
+            <div class="li-meta">${esc(a.category)} · ${timeAgo(a.date, a.time)}</div>
+          </div>
+          <div class="li-thumb"><img src="assets/img/${a.image}-thumb.jpg" alt="" width="320" height="240" loading="lazy"></div>
+        </a>`).join("");
+  }
+
+  /* ---------- 많이 본 뉴스 TOP5 ---------- */
+  const top5 = $("#top5");
+  if (top5) {
+    top5.innerHTML = byViews(5).map((a, i) => `
+      <li><a href="${url(a.id)}">
+        <span class="rank">${String(i + 1).padStart(2, "0")}</span>
+        <span class="t ko">${esc(a.title)}</span>
+      </a></li>`).join("");
+  }
+
+  /* ---------- 카드 렌더러 ---------- */
+  function card(a, opts = {}) {
+    return `
+      <a class="d-card" href="${url(a.id)}">
+        <div class="d-img"><img src="assets/img/${a.image}-4x3.jpg" alt="" width="800" height="600" loading="lazy"></div>
+        <div class="d-body">
+          <div class="d-tag">${esc(opts.tag || a.category)}<span class="dist">· ${esc(a.district)}</span></div>
+          <h3 class="ko">${esc(a.title)}</h3>
+          <p class="d-sum ko">${esc(a.summary)}</p>
+          <div class="d-meta">${esc(a.author)} 기자 · ${timeAgo(a.date, a.time)} · 조회 ${a.views.toLocaleString()}</div>
+        </div>
+      </a>`;
+  }
+
+  /* ---------- 에코 특집 ---------- */
+  const ecoGrid = $("#ecoGrid");
+  if (ecoGrid) {
+    ecoGrid.innerHTML = ARTICLES.filter(a => a.inEcoFeature).slice(0, 4).map(a => `
+      <a class="eco-card" href="${url(a.id)}">
+        <div class="eco-img">
+          <img src="assets/img/${a.image}-4x3.jpg" alt="" width="800" height="600" loading="lazy">
+          <span class="tag">${esc(a.kicker)}</span>
+        </div>
+        <div class="eco-body">
+          <span class="eco-kicker">${esc(a.category)}</span>
+          <h3 class="ko">${esc(a.title)}</h3>
+          <p class="eco-sum ko">${esc(a.summary)}</p>
+          <div class="eco-meta">${esc(a.author)} 기자 · ${timeAgo(a.date, a.time)}</div>
+        </div>
+      </a>`).join("");
+  }
+
+  /* ---------- 구·군별 소식 ---------- */
+  const districtBar = $("#districtBar");
+  const districtGrid = $("#districtGrid");
+  let currentDistrict = "전체";
+
+  function renderDistrict(dist) {
+    const pool = ARTICLES.filter(a => !a.isOpinion && a.district !== "부산 전역");
+    let list;
+    if (dist === "전체") {
+      // 구·군이 겹치지 않도록 최신순으로 하나씩
+      const seen = new Set();
+      list = [];
+      for (const a of byDate(pool)) {
+        if (seen.has(a.district)) continue;
+        seen.add(a.district);
+        list.push(a);
+        if (list.length === 3) break;
+      }
+    } else {
+      list = pool.filter(a => a.district === dist);
+    }
+    districtGrid.innerHTML = list.length
+      ? list.map(a => card(a)).join("")
+      : `<div class="empty-state"><b>${esc(dist)} 관련 기사가 아직 없습니다</b><span>다른 구·군을 선택하거나 전체 기사를 확인해 주세요.</span></div>`;
+  }
+
+  if (districtBar && districtGrid) {
+    districtBar.innerHTML = DISTRICTS.map(d =>
+      `<button class="chip ${d === "전체" ? "active" : ""}" type="button" data-dist="${esc(d)}">${esc(d)}</button>`
+    ).join("");
+    renderDistrict("전체");
+    districtBar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-dist]");
+      if (!b) return;
+      currentDistrict = b.dataset.dist;
+      $$(".chip", districtBar).forEach(c => c.classList.toggle("active", c === b));
+      renderDistrict(currentDistrict);
+    });
+  }
+
+  /* ---------- 최신 기사 ---------- */
+  const latestList = $("#latestList");
+  if (latestList) {
+    latestList.innerHTML = byDate(ARTICLES).slice(0, 6).map(a => `
+      <a class="latest-row" href="${url(a.id)}">
+        <div class="lr-time"><b>${a.time}</b></div>
+        <div class="lr-title ko">${esc(a.title)}</div>
+        <span class="lr-cat">${esc(a.category)}</span>
+      </a>`).join("");
+  }
+
+  /* ---------- 오피니언 ---------- */
+  const opStack = $("#opinionStack");
+  if (opStack) {
+    opStack.innerHTML = ARTICLES.filter(a => a.isOpinion).map(a => `
+      <a class="op-card" href="${url(a.id)}">
+        <span class="op-kicker">${esc(a.kicker)}</span>
+        <h3 class="ko">${esc(a.title)}</h3>
+        <p class="ko">${esc(a.summary)}</p>
+        <div class="op-author">
+          <span class="avatar">${esc(a.author.slice(0, 1))}</span>
+          <span>
+            <span class="name">${esc(a.author)}</span>
+            <span class="role"> · ${esc(a.authorRole)}</span>
+          </span>
+        </div>
+      </a>`).join("");
+  }
+
+  /* ---------- 카테고리 필터 ---------- */
+  const gnbList = $("#gnbList");
+  const catGrid = $("#catGrid");
+  const catTitle = $("#catTitle");
+  const catCount = $("#catCount");
+  const catNote = $("#catNote");
+  const gnbShell = $("#gnbShell");
+  let activeCat = "all";
+
+  function renderCategory(cat) {
+    const list = cat === "all" ? byDate(ARTICLES) : byDate(ARTICLES.filter(a => a.category === cat));
+    catTitle.textContent = cat === "all" ? "전체 기사" : cat;
+    catCount.textContent = `${list.length}건`;
+    catNote.textContent = "기사 제목을 누르면 본문으로 이동합니다";
+    catGrid.innerHTML = list.map(a => card(a, { tag: a.category })).join("") ||
+      `<div class="empty-state"><b>${esc(cat)} 기사가 아직 없습니다</b><span>다른 카테고리를 선택해 주세요.</span></div>`;
+  }
+
+  function setCategory(cat, scroll = true) {
+    activeCat = cat;
+    $$(".gnb-item").forEach(a => {
+      const on = a.dataset.cat === cat;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    if (cat === "all") {
+      document.body.classList.remove("cat-view");
+    } else {
+      document.body.classList.add("cat-view");
+      renderCategory(cat);
+      if (scroll) {
+        const y = gnbShell.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: y, behavior: "smooth" });
+      }
+    }
+    gnbShell.classList.remove("menu-open");
+    $("#menuBtn")?.setAttribute("aria-expanded", "false");
+    history.replaceState(null, "", cat === "all" ? "index.html" : `index.html?cat=${encodeURIComponent(cat)}`);
+  }
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-cat]");
+    if (link) {
+      e.preventDefault();
+      setCategory(link.dataset.cat);
+    }
+  });
+
+  // URL 파라미터로 카테고리 진입 (index.html?cat=환경·에코)
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("cat") && CATEGORIES.some(c => c.id === qp.get("cat"))) {
+    setCategory(qp.get("cat"), false);
+  }
+  /* ---------- 토스트 ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  window.ecoToast = toast;
+
+  /* ---------- 모달 ---------- */
+  const modals = { report: $("#reportModal"), subscribe: $("#subscribeModal") };
+  function openModal(key) {
+    Object.values(modals).forEach(m => m && m.classList.remove("open"));
+    if (modals[key]) {
+      modals[key].classList.add("open");
+      document.body.style.overflow = "hidden";
+      const input = modals[key].querySelector("input, textarea");
+      setTimeout(() => input && input.focus(), 60);
+    }
+  }
+  function closeModals() {
+    Object.values(modals).forEach(m => m && m.classList.remove("open"));
+    document.body.style.overflow = "";
+  }
+  document.addEventListener("click", (e) => {
+    const opener = e.target.closest("[data-open]");
+    if (opener) {
+      e.preventDefault();
+      openModal(opener.dataset.open);
+      gnbShell.classList.remove("menu-open");
+    }
+    if (e.target.closest("[data-close]")) closeModals();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeModals();
+      closeSearch();
+      gnbShell.classList.remove("menu-open");
+    }
+  });
+  $("#reportForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    closeModals();
+    e.target.reset();
+    toast("제보가 접수되었습니다. 확인 후 연락드리겠습니다.");
+  });
+  $("#subForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    closeModals();
+    e.target.reset();
+    toast("뉴스레터 구독이 신청되었습니다. 매주 금요일 보내드립니다.");
+  });
+
+  /* ---------- 검색 ---------- */
+  const searchPanel = $("#searchPanel");
+  const searchInput = $("#searchInput");
+  const searchResults = $("#searchResults");
+
+  function renderResults(q) {
+    const key = q.trim();
+    if (!key) {
+      searchResults.innerHTML = "";
+      return;
+    }
+    const pool = ARTICLES.filter(a =>
+      [a.title, a.summary, a.category, a.district, a.author, ...(a.tags || [])]
+        .join(" ").toLowerCase().includes(key.toLowerCase())
+    );
+    if (!pool.length) {
+      searchResults.innerHTML = `<div class="sr-empty">‘${esc(key)}’에 대한 기사가 없습니다. 다른 검색어를 입력해 보세요.</div>`;
+      return;
+    }
+    searchResults.innerHTML = pool.slice(0, 8).map(a => {
+      const re = new RegExp(`(${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+      return `<a class="sr-row" href="${url(a.id)}">
+        <span class="sr-cat">${esc(a.category)}</span>
+        <span class="sr-title ko">${esc(a.title).replace(re, "<mark>$1</mark>")}</span>
+      </a>`;
+    }).join("");
+  }
+
+  function openSearch() {
+    searchPanel.classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => searchInput.focus(), 60);
+    renderResults(searchInput.value);
+  }
+  function closeSearch() {
+    searchPanel.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  $("#searchOpen")?.addEventListener("click", openSearch);
+  $("#searchClose")?.addEventListener("click", closeSearch);
+  searchPanel?.addEventListener("click", (e) => { if (e.target === searchPanel) closeSearch(); });
+  searchInput?.addEventListener("input", (e) => renderResults(e.target.value));
+  $("#searchForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    renderResults(searchInput.value);
+  });
+
+  /* ---------- 모바일 메뉴 ---------- */
+  const menuBtn = $("#menuBtn");
+  menuBtn?.addEventListener("click", () => {
+    const open = gnbShell.classList.toggle("menu-open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  /* ---------- 스크롤 상태 ---------- */
+  const toTop = $("#toTop");
+  let lastY = 0;
+  function onScroll() {
+    const y = window.scrollY;
+    gnbShell.classList.toggle("stuck", y > 220);
+    toTop.classList.toggle("show", y > 700);
+    lastY = y;
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  toTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  /* ---------- 진입 파라미터 (검색·제보·구독) ---------- */
+  (function initFromUrl() {
+    const q = qp.get("q");
+    if (q) {
+      searchInput.value = q;
+      openSearch();
+      renderResults(q);
+    } else if (qp.get("search") === "1") {
+      openSearch();
+    }
+    const h = location.hash.replace("#", "");
+    if (h === "report" || h === "subscribe") {
+      openModal(h);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  })();
+
+  /* ---------- 오늘 기사 수 ---------- */
+  const todayCount = $("#todayCount");
+  if (todayCount) todayCount.textContent = `주요 기사 ${ARTICLES.length}건`;
+})();

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부산에코신문 | BUSAN ECO NEWS · 부산 지역·환경·해양·경제 정론지</title>
+<meta name="description" content="부산에코신문은 부산 지역·환경·해양·경제를 다루는 지역 인터넷신문입니다. 부산시정, 지역경제, 해양·항만, 환경·에코, 문화·관광, 오피니언.">
+<meta name="theme-color" content="#0F2942">
+<meta property="og:title" content="부산에코신문 | BUSAN ECO NEWS">
+<meta property="og:description" content="부산 지역·환경·해양·경제 정론지">
+<meta property="og:image" content="assets/img/port-wide.jpg">
+<link rel="icon" href="assets/img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<!-- ══════════ 최상단 유틸리티 바 ══════════ -->
+<div class="utility">
+  <div class="wrap">
+    <div class="util-left">
+      <span class="util-issue" id="issueBadge">창간준비호</span>
+      <span class="util-date" id="utilDate">2026년 11월 29일 일요일</span>
+      <div class="util-weather" aria-label="부산 날씨">
+        <span>부산 <b>12.4℃</b> 맑음</span>
+        <span class="sep"></span>
+        <span class="heavy">미세먼지 <b class="badge">● 좋음 18㎍/㎥</b></span>
+      </div>
+    </div>
+    <div class="util-right">
+      <button class="util-btn primary" type="button" data-open="subscribe">구독하기</button>
+      <button class="util-btn" type="button" data-open="report">제보하기</button>
+      <button class="search-toggle" type="button" id="searchOpen" aria-label="기사 검색">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 제호 헤더 ══════════ -->
+<header class="masthead">
+  <div class="wrap">
+    <div class="mast-meta">
+      <b>제1호 · 창간 준비</b>
+      부산광역시 · 인터넷신문<br>
+      발행인·편집인 조창우
+    </div>
+    <div class="brand">
+      <a class="brand-link" href="index.html" aria-label="부산에코신문 홈">
+        <img class="brand-mark" src="assets/img/emblem.svg" alt="">
+        <span class="brand-name">부산에코신문</span>
+      </a>
+      <div class="brand-sub">Busan Eco News</div>
+      <p class="brand-tag">부산 지역·환경·해양·경제 정론지</p>
+    </div>
+    <div class="mast-meta right">
+      <div class="mast-weather">
+        <span class="temp">12.4°</span>
+        <span class="desc">부산 맑음<br><b>미세먼지 좋음</b></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ 카테고리 네비게이션 ══════════ -->
+<div class="gnb-shell" id="gnbShell">
+  <nav class="wrap gnb" id="gnb" aria-label="주요 카테고리">
+    <span class="gnb-brand">
+      <img src="assets/img/emblem.svg" alt="" width="22" height="22">
+      부산에코신문
+    </span>
+    <ul class="gnb-list" id="gnbList">
+      <li><a class="gnb-item active" href="#" data-cat="all">전체</a></li>
+      <li><a class="gnb-item" href="#" data-cat="부산시정">부산시정</a></li>
+      <li><a class="gnb-item" href="#" data-cat="지역경제">지역경제</a></li>
+      <li><a class="gnb-item" href="#" data-cat="해양·항만">해양·항만</a></li>
+      <li><a class="gnb-item" href="#" data-cat="환경·에코">환경·에코</a></li>
+      <li><a class="gnb-item" href="#" data-cat="문화·관광">문화·관광</a></li>
+      <li><a class="gnb-item" href="#" data-cat="오피니언">오피니언</a></li>
+    </ul>
+    <div class="gnb-right">
+      <span class="live-chip"><i class="live-dot"></i>실시간 <b>에코 브리프</b></span>
+      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="gnbList">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        메뉴
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ══════════ 속보 티커 ══════════ -->
+<div class="ticker" id="ticker" aria-label="속보">
+  <div class="wrap">
+    <span class="ticker-label"><i class="dot"></i>속보</span>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+</div>
+
+<main id="main" class="page">
+  <div class="wrap">
+
+    <!-- 홈: 1면 -->
+    <div class="home-hero">
+      <div class="page-head">
+        <h1><span class="square"></span>오늘의 부산 <span class="count" id="todayCount">주요 기사 12건</span></h1>
+        <div class="aside-note">2026.11.29 (SUN) · 오전 6시 기준</div>
+      </div>
+
+      <section class="hero" aria-label="1면 주요 기사">
+        <!-- 좌: 톱기사 -->
+        <article class="hero-main" id="heroMain"></article>
+
+        <!-- 중: 주요 기사 리스트 -->
+        <div class="hero-list" id="heroList"></div>
+
+        <!-- 우: 사이드바 -->
+        <aside class="hero-side">
+          <div class="side-card">
+            <div class="side-head live">
+              <h3><span class="dot"></span>실시간 많이 본 뉴스</h3>
+              <span class="more">TOP 5</span>
+            </div>
+            <div class="side-body">
+              <ol class="top5" id="top5"></ol>
+            </div>
+          </div>
+
+          <div class="brief" aria-label="부산 에코 브리프">
+            <div class="brief-head">
+              <h3>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6FE3C2" stroke-width="2.2"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M17.7 6.3l1.4-1.4M4.9 19.1l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
+                부산 에코 브리프
+              </h3>
+              <span class="live"><i></i>LIVE</span>
+            </div>
+            <div class="brief-body">
+              <div class="brief-main">
+                <div>
+                  <div class="label">초미세먼지 PM2.5 · 부산</div>
+                  <div class="value">18<span>㎍/㎥</span></div>
+                </div>
+                <span class="grade">좋음</span>
+              </div>
+              <div class="brief-rows">
+                <div class="brief-row">
+                  <div class="k">해수 온도</div>
+                  <div class="v">16.2<small>℃</small></div>
+                </div>
+                <div class="brief-row">
+                  <div class="k">해수욕장 수질</div>
+                  <div class="v">적합 <small>광안리</small></div>
+                </div>
+                <div class="brief-row">
+                  <div class="k">오존 농도</div>
+                  <div class="v">0.028<small>ppm</small></div>
+                </div>
+                <div class="brief-row">
+                  <div class="k">조수 간만</div>
+                  <div class="v">만조 <small>14:22</small></div>
+                </div>
+              </div>
+              <div class="brief-bar">
+                <div class="bar-label"><span>2050 탄소중립 감축률</span><span>62%</span></div>
+                <div class="track"><div class="fill"></div></div>
+              </div>
+              <div class="brief-foot">
+                <span>부산시·환경부 실시간 자료</span>
+                <span>07:10 갱신</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-card">
+            <div class="cta-top">
+              <h3>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0D7A5F" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="m4 6 8 6 8-6"/></svg>
+                부산의 소식을 보내주세요
+              </h3>
+              <p>제보는 확인 후 취재합니다. 제보자 신원은 보호됩니다.</p>
+            </div>
+            <div class="cta-body">
+              <div class="cta-row">
+                <button class="cta-btn" type="button" data-open="report">제보하기</button>
+                <button class="cta-btn ghost" type="button" data-open="subscribe">뉴스레터 구독</button>
+              </div>
+              <span class="cta-note">news@busaneco.kr · 051-000-0000</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <!-- 에코·친환경 특집 -->
+    <section class="eco home-eco" aria-label="에코·친환경 특집">
+      <div class="wrap">
+        <div class="eco-head">
+          <div>
+            <div class="eyebrow">Eco Insight</div>
+            <h2>에코 인사이드 — 부산의 내일을 바꾸는 환경 이슈</h2>
+            <p>항만·습지·건물·해변. 부산의 탄소 지형을 읽는 네 가지 시선</p>
+          </div>
+          <a class="eco-more" href="#" data-cat="환경·에코">환경·에코 전체보기 →</a>
+        </div>
+        <div class="eco-grid" id="ecoGrid"></div>
+      </div>
+    </section>
+
+    <!-- 구·군별 부산 소식 -->
+    <section class="section home-district" aria-label="구·군별 부산 소식">
+      <div class="section-head">
+        <h2><span class="sq"></span>구·군별 부산 소식</h2>
+        <span class="desc">우리 동네 소식을 구·군 단위로 모았습니다</span>
+        <a class="more" href="#" data-cat="all">전체 기사 →</a>
+      </div>
+      <div class="district-bar" id="districtBar"></div>
+      <div class="district-grid" id="districtGrid"></div>
+    </section>
+
+    <!-- 최신 기사 + 오피니언 -->
+    <section class="section home-latest" aria-label="최신 기사와 오피니언">
+      <div class="split">
+        <div>
+          <div class="section-head">
+            <h2><span class="sq"></span>최신 기사</h2>
+            <span class="desc">방금 올라온 부산 소식</span>
+            <span class="more">오늘 12건</span>
+          </div>
+          <div class="latest-list" id="latestList"></div>
+        </div>
+        <div>
+          <div class="section-head">
+            <h2><span class="sq"></span>오피니언</h2>
+            <a class="more" href="#" data-cat="오피니언">더보기 →</a>
+          </div>
+          <div class="opinion-stack" id="opinionStack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 카테고리 필터 뷰 -->
+    <section class="cat-panel" aria-live="polite">
+      <div class="page-head">
+        <h1><span class="square"></span><span id="catTitle">전체</span> <span class="count" id="catCount"></span></h1>
+        <div class="aside-note" id="catNote">기사 제목을 누르면 본문으로 이동합니다</div>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ══════════ 푸터 (신문법 필수 표기 시안) ══════════ -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="wrap">
+      <div class="f-brand">
+        <div class="f-name">부산에코신문</div>
+        <div class="f-name-en">Busan Eco News</div>
+        <p>부산 지역·환경·해양·경제 정론지.<br>부산의 바다와 골목, 산업과 사람을<br>현장에서 기록합니다.</p>
+      </div>
+      <div class="f-col">
+        <h4>기사</h4>
+        <ul>
+          <li><a href="#" data-cat="부산시정">부산시정</a></li>
+          <li><a href="#" data-cat="지역경제">지역경제</a></li>
+          <li><a href="#" data-cat="해양·항만">해양·항만</a></li>
+          <li><a href="#" data-cat="환경·에코">환경·에코</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>참여</h4>
+        <ul>
+          <li><a href="#" data-open="report">제보하기</a></li>
+          <li><a href="#" data-open="subscribe">뉴스레터 구독</a></li>
+          <li><a href="#" data-cat="오피니언">독자 투고</a></li>
+          <li><a href="#" data-open="report">정정보도 청구</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>신문사</h4>
+        <ul>
+          <li><a href="#footer-legal">발행·편집 방침</a></li>
+          <li><a href="#footer-legal">청소년 보호 정책</a></li>
+          <li><a href="#footer-legal">기사·광고 구분 원칙</a></li>
+          <li><a href="mailto:news@busaneco.kr">news@busaneco.kr</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-legal" id="footer-legal">
+    <div class="wrap">
+      <div class="legal-lines">
+        <span>제호 : 부산에코신문</span><span class="sep">|</span>
+        <span>등록번호 : 부산, 아XXXXX (등록 예정)</span><span class="sep">|</span>
+        <span>발행인·편집인 : 조창우</span><span class="sep">|</span>
+        <span>청소년보호책임자 : 조창우</span>
+      </div>
+      <div class="legal-lines" style="margin-top:2px">
+        <span>발행소 : 부산광역시 (등록 시 주소 기재)</span><span class="sep">|</span>
+        <span>전화 : 051-000-0000</span><span class="sep">|</span>
+        <span>이메일 : news@busaneco.kr</span><span class="sep">|</span>
+        <span>인터넷신문 등록 : 부산광역시</span>
+      </div>
+      <p class="copyright">
+        <strong>부산에코신문의 모든 기사·사진의 저작권은 부산에코신문에 있습니다. 기사와 광고는 명확히 구분하여 게재합니다.</strong><br>
+        무단 전재·재배포 및 AI 학습용 수집을 금합니다. ⓒ 부산에코신문. All rights reserved.
+      </p>
+      <span class="demo-note">창간 준비용 디자인 시안 · 게재된 기사는 실제 보도가 아닌 예시 콘텐츠입니다</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 검색 패널 -->
+<div class="search-panel" id="searchPanel" role="dialog" aria-modal="true" aria-label="기사 검색">
+  <div class="search-box">
+    <div class="wrap">
+      <form class="search-form" id="searchForm" role="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F2942" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6" stroke-linecap="round"/></svg>
+        <input type="search" id="searchInput" placeholder="키워드·지역·기자명으로 검색 (예: 미세먼지, 사하구)" autocomplete="off" aria-label="검색어">
+        <button class="go" type="submit">검색</button>
+        <button class="search-close" type="button" id="searchClose">닫기 ✕</button>
+      </form>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-hint">추천 검색어 : 미세먼지 · 부산항 · 탄소중립 · 장림포구 · 동백패스 · 광안리</div>
+    </div>
+  </div>
+</div>
+
+<!-- 제보 / 구독 모달 -->
+<div class="modal-root" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="reportTitle">제보하기</h3>
+      <button class="modal-close" type="button" data-close aria-label="닫기">✕</button>
+    </div>
+    <form class="modal-body" id="reportForm">
+      <div class="field">
+        <label for="rpName">이름 (선택)</label>
+        <input id="rpName" type="text" placeholder="익명으로 제보해도 됩니다">
+      </div>
+      <div class="field">
+        <label for="rpContact">연락처 또는 이메일 (선택)</label>
+        <input id="rpContact" type="text" placeholder="확인 과정에서만 사용합니다">
+      </div>
+      <div class="field">
+        <label for="rpBody">제보 내용</label>
+        <textarea id="rpBody" placeholder="어디서, 언제, 어떤 일이 있었는지 적어주세요." required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn line" type="button" data-close>취소</button>
+        <button class="btn" type="submit">제보 보내기</button>
+      </div>
+      <p class="form-note">제보자 신원은 보호되며, 취재 결과는 확인 후 기사로 전할 수 있습니다. 본 시안에서는 실제 전송되지 않습니다.</p>
+    </form>
+  </div>
+</div>
+
+<div class="modal-root" id="subscribeModal" role="dialog" aria-modal="true" aria-labelledby="subTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="subTitle">뉴스레터 구독</h3>
+      <button class="modal-close" type="button" data-close aria-label="닫기">✕</button>
+    </div>
+    <form class="modal-body" id="subForm">
+      <div class="field">
+        <label for="subName">이름</label>
+        <input id="subName" type="text" placeholder="구독자 이름">
+      </div>
+      <div class="field">
+        <label for="subEmail">이메일</label>
+        <input id="subEmail" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="modal-actions">
+        <button class="btn line" type="button" data-close>취소</button>
+        <button class="btn" type="submit">구독 신청</button>
+      </div>
+      <p class="form-note">매주 금요일, 부산의 환경·해양·경제 소식을 한 통으로 보내드립니다. 본 시안에서는 실제 발송되지 않습니다.</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
