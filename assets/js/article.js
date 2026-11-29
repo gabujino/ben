@@ -74,9 +74,10 @@
           <button type="button" data-fs="2" class="on" title="보통" aria-label="글자 보통">가</button>
           <button type="button" data-fs="3" title="크게" aria-label="글자 크게">가</button>
         </div>
-        <button class="share-btn" type="button" id="shareCopy">링크 복사</button>
-        <a class="share-btn" id="shareX" target="_blank" rel="noopener">X</a>
-        <a class="share-btn" id="shareFb" target="_blank" rel="noopener">페이스북</a>
+        <button class="share-btn share-btn-main" type="button" id="shareOpen" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 10.7 7.2-4.2M8.4 13.3l7.2 4.2"/></svg>
+          공유하기
+        </button>
       </div>
     </div>`;
 
@@ -121,17 +122,120 @@
   $$("[data-fs]").forEach(b => b.addEventListener("click", () => setFs(b.dataset.fs)));
 
   /* ---------- 공유 ---------- */
+  // 모바일·지원 기기에서는 OS 공유 시트를, 그 밖의 환경에서는 공유 메뉴를 연다.
   const shareUrl = location.href;
-  const shareText = article.title;
-  $("#shareX").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
-  $("#shareFb").href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
-  $("#shareCopy").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast("기사 주소를 복사했습니다.");
-    } catch (e) {
-      toast("주소를 복사하지 못했습니다. 주소창의 링크를 복사해 주세요.");
+  const shareTitle = article.title;
+  const X_URL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}`;
+  const NAVER_URL = `https://share.naver.com/web/shareView?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`;
+  const MAIL_URL = `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareTitle + "\n" + shareUrl)}`;
+
+  const ICON = {
+    link: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2.6-2.6a5 5 0 0 0-7.1-7.1L11.4 4.6"/><path d="M14 11a5 5 0 0 0-7.1-.1L4.3 13.5a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>`,
+    x: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h3.1l-6.8 7.8L21.9 21h-6.2l-4.9-6.3L5.2 21H2.1l7.3-8.3L2.1 3h6.4l4.4 5.8L17.5 3Zm-1.1 16.1h1.7L7.6 4.8H5.8l10.6 14.3Z"/></svg>`,
+    naver: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.9 12.4 8.7 2.4H2.9v19.2h5.2v-10l7.2 10h5.8V2.4h-5.2v10Z"/></svg>`,
+    mail: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3.2 6.4 8.8 6.4 8.8-6.4"/></svg>`
+  };
+
+  let shareSheet = null;
+  let lastFocus = null;
+
+  function buildShareSheet() {
+    if (shareSheet) return shareSheet;
+    const back = document.createElement("div");
+    back.className = "share-backdrop";
+    back.id = "shareBackdrop";
+    back.hidden = true;
+    const sheet = document.createElement("div");
+    sheet.className = "share-sheet";
+    sheet.id = "shareSheet";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "shareSheetTitle");
+    sheet.innerHTML = `
+      <div class="share-sheet-head">
+        <b id="shareSheetTitle">기사 공유하기</b>
+        <button class="share-close" type="button" data-share-close aria-label="공유 창 닫기">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <p class="share-sheet-sub ko">${esc(shareTitle)}</p>
+      <div class="share-options">
+        <button class="share-opt" type="button" data-share="copy">${ICON.link}<span>링크 복사</span></button>
+        <a class="share-opt" href="${X_URL}" target="_blank" rel="noopener">${ICON.x}<span>X</span></a>
+        <a class="share-opt" href="${NAVER_URL}" target="_blank" rel="noopener">${ICON.naver}<span>네이버 블로그</span></a>
+        <a class="share-opt" href="${MAIL_URL}">${ICON.mail}<span>이메일</span></a>
+      </div>
+      <p class="share-sheet-note">링크를 복사해 원하는 곳에 붙여 넣을 수도 있습니다.</p>`;
+    document.body.append(back, sheet);
+
+    back.addEventListener("click", closeShareSheet);
+    sheet.querySelector("[data-share-close]").addEventListener("click", closeShareSheet);
+    sheet.querySelector('[data-share="copy"]').addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        toast("기사 주소를 복사했습니다.");
+      } catch (e) {
+        // 클립보드 API 가 막힌 환경: 임시 입력창으로 대신 복사
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:-1000px;left:0;opacity:0";
+          document.body.append(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          toast(ok ? "기사 주소를 복사했습니다." : "주소를 복사하지 못했습니다. 주소창의 링크를 복사해 주세요.");
+        } catch (e2) {
+          toast("주소를 복사하지 못했습니다. 주소창의 링크를 복사해 주세요.");
+        }
+      }
+      closeShareSheet();
+    });
+    sheet.querySelectorAll('a.share-opt').forEach((a) => a.addEventListener("click", () => closeShareSheet()));
+    shareSheet = sheet;
+    return sheet;
+  }
+
+  function openShareSheet() {
+    const sheet = buildShareSheet();
+    lastFocus = document.activeElement;
+    document.getElementById("shareBackdrop").hidden = false;
+    sheet.hidden = false;
+    document.body.classList.add("share-open");
+    const opener = $("#shareOpen");
+    if (opener) opener.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => sheet.querySelector("[data-share]")?.focus());
+  }
+
+  function closeShareSheet() {
+    if (!shareSheet || shareSheet.hidden) return;
+    shareSheet.hidden = true;
+    document.getElementById("shareBackdrop").hidden = true;
+    document.body.classList.remove("share-open");
+    const opener = $("#shareOpen");
+    if (opener) {
+      opener.setAttribute("aria-expanded", "false");
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
     }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeShareSheet();
+  });
+
+  $("#shareOpen")?.addEventListener("click", async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareTitle, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;   // 사용자가 공유를 취소함
+        // 미지원·권한·실행 오류 등은 공유 메뉴로 넘어간다
+      }
+    }
+    openShareSheet();
   });
 
   /* ---------- 댓글 ---------- */

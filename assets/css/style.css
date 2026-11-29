@@ -840,6 +840,67 @@ body.cat-view .cat-panel { display: block; }
   transition: all .15s; letter-spacing: 0;
 }
 .share-btn:hover { border-color: var(--teal); color: var(--teal-600); background: #F5FBF9; }
+.share-btn-main { gap: 6px; font-weight: 600; }
+.share-btn-main[aria-expanded="true"] { border-color: var(--teal); color: var(--teal-600); background: #F5FBF9; }
+
+/* ---------- 공유 메뉴 (PC 대체 수단) ---------- */
+.share-backdrop {
+  position: fixed; inset: 0; z-index: 90; background: rgba(8, 20, 32, .44);
+  animation: shareFade .16s ease-out;
+}
+.share-sheet {
+  position: fixed; z-index: 91; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(430px, calc(100vw - 32px));
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(10, 24, 40, .3);
+  padding: 18px 20px 15px;
+  animation: sharePop .18s ease-out;
+}
+.share-backdrop[hidden], .share-sheet[hidden] { display: none; }
+.share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.share-sheet-head b { font-size: 15px; color: var(--navy); letter-spacing: -0.02em; }
+.share-close {
+  width: 28px; height: 28px; display: grid; place-items: center; flex: none;
+  color: var(--muted); border-radius: 2px; transition: background .15s, color .15s;
+}
+.share-close:hover { background: var(--bg); color: var(--ink-2); }
+.share-sheet-sub {
+  font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 6px 0 14px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.share-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.share-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 13px 4px 10px; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--paper); color: var(--ink-2);
+  font-size: 11.5px; letter-spacing: -0.01em; white-space: nowrap;
+  transition: border-color .15s, background .15s, color .15s, transform .15s;
+}
+.share-opt:hover { border-color: var(--teal); color: var(--teal-600); background: #F5FBF9; transform: translateY(-1px); }
+.share-opt:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.share-opt svg { color: var(--navy); }
+.share-opt:hover svg { color: var(--teal-600); }
+.share-sheet-note { font-size: 11.5px; color: var(--muted-2); margin-top: 12px; letter-spacing: 0; }
+body.share-open { overflow: hidden; }
+
+@keyframes shareFade { from { opacity: 0; } }
+@keyframes sharePop {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(.98); }
+}
+@keyframes shareUp { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .share-backdrop, .share-sheet { animation: none; }
+}
+@media (max-width: 600px) {
+  .share-sheet {
+    top: auto; bottom: 0; left: 0; transform: none;
+    width: 100%; border-radius: 8px 8px 0 0; border-bottom: 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    animation: shareUp .18s ease-out;
+  }
+  .share-options { gap: 6px; }
+  .share-opt { padding: 12px 2px 9px; font-size: 11px; }
+}
 
 .article-body-wrap { padding: 30px var(--gutter) 0; }
 .article-layout { display: grid; grid-template-columns: minmax(0, 800px) 300px; gap: 56px; justify-content: space-between; }
