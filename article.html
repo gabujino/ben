@@ -18,9 +18,10 @@
 <meta name="theme-color" content="#0F2942">
 <link rel="icon" href="assets/img/emblem.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff2">
-<link rel="stylesheet" href="assets/css/style.css?v=20261129-11">
+<link rel="stylesheet" href="assets/css/style.css?v=20261129-12">
 </head>
 <body>
 <div class="read-progress" id="readProgress"></div>
@@ -31,11 +32,7 @@
     <div class="util-left">
       <span class="util-issue">부산 지역 웹진</span>
       <span class="util-date">2026년 11월 29일 일요일</span>
-      <div class="util-weather" aria-label="부산 날씨">
-        <span>부산 <b>12.4℃</b> 맑음</span>
-        <span class="sep"></span>
-        <span class="heavy">미세먼지 <b class="badge">● 좋음 18㎍/㎥</b></span>
-      </div>
+      <div class="util-weather" id="utilWeather" aria-label="부산 실시간 날씨" hidden></div>
     </div>
     <div class="util-right">
       <a class="util-btn primary" href="index.html#report">제보하기</a>
@@ -63,8 +60,8 @@
     </div>
     <div class="mast-meta right">
       <div class="mast-weather">
-        <span class="temp">12.4°</span>
-        <span class="desc">부산 맑음<br><b>미세먼지 좋음</b></span>
+        <span class="temp">—</span>
+        <span class="desc">부산 날씨</span>
       </div>
     </div>
   </div>
@@ -179,7 +176,8 @@
       <div class="legal-lines">
         <span>부산에코 · 부산 지역·환경 정보 아카이브</span><span class="sep">|</span>
         <span>운영 조창우</span><span class="sep">|</span>
-        <span>부산광역시</span>
+        <span>부산광역시</span><span class="sep">|</span>
+        <span>날씨 데이터 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
       </div>
       <div class="legal-lines" style="margin-top:2px">
         <a href="privacy.html">개인정보처리방침</a><span class="sep">|</span>
@@ -201,5 +199,6 @@
 
 <script src="assets/js/data.js?v=20261129-13"></script>
 <script src="assets/js/article.js?v=20261129-10"></script>
+<script src="assets/js/weather.js?v=20261129-1"></script>
 </body>
 </html>

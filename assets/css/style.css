@@ -154,6 +154,11 @@ input, textarea, select { font: inherit; color: inherit; }
   border-radius: 2px; font-size: 11px; letter-spacing: .04em; color: rgba(255,255,255,.9);
 }
 .util-weather { display: flex; align-items: center; gap: 10px; }
+.util-weather[hidden] { display: none !important; }
+.util-weather .wx { display: inline-flex; align-items: center; gap: 5px; }
+.util-weather .wx-ico { font-size: 12px; line-height: 1; font-style: normal; }
+.util-weather .wx-state { color: rgba(255, 255, 255, .82); }
+.util-weather .wx-temp { margin-left: 1px; }
 .util-weather .sep { width: 1px; height: 11px; background: rgba(255,255,255,.22); }
 .util-weather b { color: #fff; font-weight: 600; }
 .util-weather .badge {
@@ -1083,9 +1088,13 @@ body.share-open { overflow: hidden; }
   .brand-mark { width: 36px; height: 36px; }
   .util-btn { padding: 4px 8px; font-size: 11.5px; }
   .util-date { font-size: 11.5px; }
-  .util-issue, .util-weather { display: none; }
+  .util-issue { display: none; }
+  /* 좁은 화면에서도 날씨는 날짜 옆에 한 줄로: '☀️ 부산 맑음 8℃' → '☀️ 맑음 8℃' */
+  .util-weather { font-size: 11.5px; gap: 0; }
+  .util-weather .wx { gap: 4px; }
+  .util-weather .wx-city { display: none; }
   .utility .wrap { flex-wrap: wrap; }
-  .util-left { flex-wrap: wrap; white-space: normal; min-width: 0; }
+  .util-left { flex-wrap: wrap; white-space: normal; min-width: 0; gap: 10px; }
   .mast-weather { display: none; }
   .eco-grid { grid-template-columns: 1fr; }
   .hero-title { font-size: 23px; }

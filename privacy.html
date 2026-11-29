@@ -20,9 +20,10 @@
 <link rel="canonical" href="https://busaneco.co.kr/privacy.html">
 <link rel="icon" href="assets/img/emblem.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff2">
-<link rel="stylesheet" href="assets/css/style.css?v=20261129-11">
+<link rel="stylesheet" href="assets/css/style.css?v=20261129-12">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -32,11 +33,7 @@
     <div class="util-left">
       <span class="util-issue">부산 지역 웹진</span>
       <span class="util-date" id="utilDate">2026년 11월 29일 일요일</span>
-      <div class="util-weather" aria-label="부산 날씨">
-        <span>부산 <b>12.4℃</b> 맑음</span>
-        <span class="sep"></span>
-        <span class="heavy">미세먼지 <b class="badge">● 좋음 18㎍/㎥</b></span>
-      </div>
+      <div class="util-weather" id="utilWeather" aria-label="부산 실시간 날씨" hidden></div>
     </div>
     <div class="util-right">
       <a class="util-btn primary" href="index.html#report">제보하기</a>
@@ -64,8 +61,8 @@
     </div>
     <div class="mast-meta right">
       <div class="mast-weather">
-        <span class="temp">12.4°</span>
-        <span class="desc">부산 맑음<br><b>미세먼지 좋음</b></span>
+        <span class="temp">—</span>
+        <span class="desc">부산 날씨</span>
       </div>
     </div>
   </div>
@@ -180,6 +177,7 @@
           <li><b>보유 기간</b> — Google의 개인정보처리방침과 각 서비스의 보존 정책에 따름</li>
           <li><b>거부 방법</b> — 브라우저 쿠키 차단, Google Analytics 차단 브라우저 부가기능, Google 광고 설정에서 맞춤형 광고 중지</li>
         </ul>
+        <p>또한 상단 유틸리티 바에 부산 실시간 날씨를 표시하기 위해 브라우저가 Open-Meteo(Open-Meteo GmbH, 스위스)의 공개 날씨 API에 접속하며, 이 과정에서 접속 IP 주소가 요청에 포함되어 전송됩니다. 전송 목적은 날씨 표시뿐이고 사이트는 이 정보를 따로 저장하지 않습니다. 스크립트 차단 등으로 요청이 이뤄지지 않으면 날씨 표시만 생략되며 기사 열람에는 지장이 없습니다.</p>
 
         <h2>9. 이용자의 권리와 쿠키 거부 방법</h2>
         <p>이용자는 언제든지 자신의 개인정보에 대한 열람·정정·삭제·처리 정지를 요청할 수 있고, 쿠키 저장을 거부할 수 있습니다.</p>
@@ -248,7 +246,8 @@
       <div class="legal-lines">
         <span>부산에코 · 부산 지역·환경 정보 아카이브</span><span class="sep">|</span>
         <span>운영 조창우</span><span class="sep">|</span>
-        <span>부산광역시</span>
+        <span>부산광역시</span><span class="sep">|</span>
+        <span>날씨 데이터 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
       </div>
       <div class="legal-lines" style="margin-top:2px">
         <a href="privacy.html">개인정보처리방침</a><span class="sep">|</span>
@@ -270,5 +269,6 @@
 
 <script src="assets/js/data.js?v=20261129-13"></script>
 <script src="assets/js/site.js?v=20261129-10"></script>
+<script src="assets/js/weather.js?v=20261129-1"></script>
 </body>
 </html>
