@@ -334,12 +334,14 @@
   }
 
   function openSearch() {
+    if (!searchPanel) return;
     searchPanel.classList.add("open");
     document.body.style.overflow = "hidden";
     setTimeout(() => searchInput.focus(), 60);
     renderResults(searchInput.value);
   }
   function closeSearch() {
+    if (!searchPanel) return;
     searchPanel.classList.remove("open");
     document.body.style.overflow = "";
   }
