@@ -8,6 +8,33 @@
 (function () {
   "use strict";
 
+  /* ---------- 접속 시점의 한국 시간(Asia/Seoul) 기준 오늘 날짜 ----------
+     · 전 페이지 상단 .util-date 를 'YYYY년 M월 D일 X요일' 로 채운다
+     · 브라우저 시간대·서머타임과 무관하게 UTC+9 로 계산한다(한국은 서머타임 없음) */
+  var WEEKDAY_KO = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+  function kstNow() {
+    return new Date(Date.now() + 9 * 60 * 60 * 1000);
+  }
+  function kstDateText() {
+    var d = kstNow();
+    return d.getUTCFullYear() + "년 " + (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() + "일 " +
+      WEEKDAY_KO[d.getUTCDay()];
+  }
+  function renderUtilDate() {
+    var text = kstDateText();
+    var nodes = document.querySelectorAll(".util-date");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].textContent !== text) nodes[i].textContent = text;
+      nodes[i].setAttribute("datetime", kstIsoDate());
+    }
+  }
+  function kstIsoDate() {
+    var d = kstNow();
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+  }
+  renderUtilDate();
+
   var LAT = 35.1796;
   var LON = 129.0756;
   var WX_API = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
@@ -222,9 +249,10 @@
   }
   loadAll();
 
-  /* 열어 둔 화면도 주기적으로 갱신 (탭이 보일 때만) */
+  /* 열어 둔 화면도 주기적으로 갱신 (탭이 보일 때만) — 자정을 넘겨도 날짜가 바뀐다 */
   setInterval(function () {
     if (document.hidden) return;
+    renderUtilDate();
     loadAll();
   }, REFRESH);
 })();

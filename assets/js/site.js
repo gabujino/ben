@@ -15,18 +15,37 @@
     return `${y}.${m}.${dd}`;
   };
   const timeAgo = (d, t) => {
-    // 기준: 2026-11-29 08:25 (기준 시각)
-    const base = new Date("2026-11-29T08:25:00+09:00");
+    // 기준: 접속 시점(한국 시간). 날짜가 바뀌어도 'N일 전'이 자동으로 늘어난다.
+    const base = new Date();
     const at = new Date(`${d}T${t}:00+09:00`);
     const min = Math.max(0, Math.round((base - at) / 60000));
+    if (min < 1) return "방금 전";
     if (min < 60) return `${min}분 전`;
     if (min < 60 * 24) return `${Math.floor(min / 60)}시간 전`;
     return `${Math.floor(min / (60 * 24))}일 전`;
   };
+  const WEEK_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  const kstToday = () => new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const kstIso = () => {
+    const d = kstToday();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
+  };
 
-  /* ---------- 날짜 ---------- */
-  const ud = $("#utilDate");
-  if (ud) ud.textContent = SITE.dateText;
+  /* ---------- 날짜 ----------
+     상단 바 .util-date 는 weather.js 가 접속 시점 기준으로 채운다.
+     '오늘의 부산' 아래 기준 시각은 오늘 날짜 + 가장 최근 기사 작성 시각을 보여준다. */
+  const heroDate = $("#hero-date");
+  if (heroDate) {
+    const now = kstToday();
+    const p = (n) => String(n).padStart(2, "0");
+    const today = `${now.getUTCFullYear()}.${p(now.getUTCMonth() + 1)}.${p(now.getUTCDate())}`;
+    const latest = byDate(ARTICLES)[0];
+    const latestText = latest
+      ? `최신 기사 ${latest.date.slice(5, 7)}.${latest.date.slice(8, 10)} ${latest.time}`
+      : "최신 기사 없음";
+    heroDate.textContent = `${today} (${WEEK_EN[now.getUTCDay()]}) · ${latestText}`;
+  }
 
   /* ---------- 속보 티커 ---------- */
   const track = $("#tickerTrack");
@@ -404,7 +423,7 @@
   if (todayCount) todayCount.textContent = `주요 기사 ${ARTICLES.length}건`;
   const todayLatest = $("#todayLatest");
   if (todayLatest) {
-    const todayN = ARTICLES.filter(a => a.date === SITE.dateIso).length;
+    const todayN = ARTICLES.filter(a => a.date === kstIso()).length;
     todayLatest.textContent = `오늘 ${todayN}건`;
   }
 })();
