@@ -9,7 +9,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
-  const url = (id) => `article.html?id=${encodeURIComponent(id)}`;
+  const url = (id) => `articles/${encodeURIComponent(id)}.html`;
   const dateKo = (d) => {
     const [y, m, dd] = d.split("-");
     return `${y}.${m}.${dd}`;

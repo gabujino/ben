@@ -30,7 +30,8 @@
 ```
 busan-eco-news/
 ├─ index.html                홈 (1면·카테고리·구·군별 소식·에코 특집)
-├─ article.html              기사 상세 (article.html?id=기사ID)
+├─ articles/{기사ID}.html    기사 상세 정적 페이지 (검색 색인용 · build_sitemap.py 가 생성)
+├─ article.html              기사 상세 (예전 주소 article.html?id=기사ID · 계속 열림)
 ├─ markets.html              국내외 증시 지표
 ├─ privacy.html              개인정보처리방침 (Analytics·AdSense 쿠키 안내)
 ├─ sitemap.xml · robots.txt  검색엔진 수집용
@@ -68,11 +69,12 @@ python3 -m http.server 8000
 ## 4. 기사 추가
 
 기사는 `assets/js/data.js`의 `ARTICLES` 배열에서 관리합니다.
-같은 형식의 객체를 배열에 넣으면 홈·카테고리·검색·관련 기사·사이트맵에 자동으로 반영됩니다.
+같은 형식의 객체를 배열에 넣고 `python3 tools/build_sitemap.py`를 실행하면
+홈·카테고리·검색·관련 기사는 물론 `articles/{id}.html` 정적 페이지와 `sitemap.xml`까지 함께 갱신됩니다.
 
 | 필드 | 설명 |
 |---|---|
-| `id` | 기사 주소에 쓰이는 식별자 (`article.html?id=…`) |
+| `id` | 기사 주소에 쓰이는 식별자 (`articles/{id}.html`) |
 | `category` / `kicker` / `district` | 면·상단 표제·구·군 |
 | `title` / `subtitle` / `summary` / `lead` | 제목·부제·요약·리드 문장 |
 | `image` / `imageCaption` | 이미지 키(`assets/img/`의 파일 접두어)·사진 설명 |
@@ -92,6 +94,15 @@ python3 -m http.server 8000
 브라우저에서 실시간 시세를 조회해 현재가·등락률을 갱신합니다(60초 간격).
 실시간 조회가 막히면 저장된 종가를 그대로 보여 줍니다. 차트는 외부 라이브러리 없이 SVG로 그립니다.
 
+## 5-1. 실시간 날씨·대기질
+
+상단 유틸리티 바의 부산 날씨와 홈 우측 **부산 에코 브리프**는 Open-Meteo 실측값으로 채웁니다
+(`assets/js/weather.js`).
+
+- 날씨: `api.open-meteo.com` — 기온·습도·풍속(m/s)·날씨 상태
+- 대기질: `air-quality-api.open-meteo.com` — PM2.5·PM10·오존(㎍/㎥)
+- 값이 도착하기 전이나 조회에 실패하면 가짜 수치 대신 `-`를 표시하고, 12분 세션 캐시로 페이지 이동 시 깜박임을 줄입니다.
+
 ---
 
 ## 6. 이미지·저작권
@@ -110,7 +121,7 @@ python3 -m http.server 8000
 | `tools/smoke.py` | 데이터·페이지 스모크 확인 (JS 오류, 기사 수, 기사 페이지 렌더) |
 | `tools/screenshot.py` | 로컬 서버 + headless Chromium으로 PC·모바일 화면 캡처 |
 | `tools/shot_markets.py` | 증시 탭 렌더·클릭 동작 확인 및 캡처 |
-| `tools/build_sitemap.py` | `data.js` 기사 목록으로 `sitemap.xml` 재생성 |
+| `tools/build_sitemap.py` | `data.js` 기사 목록으로 기사 정적 HTML(`articles/*.html`)과 `sitemap.xml` 재생성 |
 
 ---
 

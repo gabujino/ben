@@ -472,6 +472,14 @@ input, textarea, select { font: inherit; color: inherit; }
   font-size: 12px; font-weight: 700; color: #05130F; background: #6FE3C2;
   padding: 3px 9px; border-radius: 2px; letter-spacing: 0;
 }
+.brief-main .value b { font-weight: 700; }
+.brief-main .grade.good { background: #7EC8FF; color: #04121F; }
+.brief-main .grade.fair { background: #6FE3C2; color: #05130F; }
+.brief-main .grade.bad { background: #FFC46B; color: #241300; }
+.brief-main .grade.worst { background: #FF8A7A; color: #2A0500; }
+.brief-main .grade.pending { background: rgba(255,255,255,.16); color: rgba(255,255,255,.72); }
+.brief-rows .brief-row.wide { grid-column: 1 / -1; }
+.brief-row .v b { font-weight: 700; }
 .brief-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding-top: 10px; }
 .brief-row .k { font-size: 10.5px; color: rgba(255,255,255,.6); letter-spacing: 0; }
 .brief-row .v { font-size: 13px; font-weight: 600; margin-top: 1px; }
@@ -481,9 +489,11 @@ input, textarea, select { font: inherit; color: inherit; }
 .brief-bar .track { height: 4px; background: rgba(255,255,255,.16); border-radius: 2px; overflow: hidden; }
 .brief-bar .fill { height: 100%; width: 62%; background: linear-gradient(90deg, #4FD1AE, #A7F0DC); border-radius: 2px; }
 .brief-foot {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 10px; font-size: 10.5px; color: rgba(255,255,255,.45); letter-spacing: 0;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 2px 8px;
+  flex-wrap: wrap; margin-top: 10px; font-size: 10.5px;
+  color: rgba(255,255,255,.45); letter-spacing: 0;
 }
+.brief-foot #briefStamp { text-align: right; margin-left: auto; }
 
 /* report / newsletter card */
 .cta-card {

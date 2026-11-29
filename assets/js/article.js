@@ -1,6 +1,7 @@
 /* =========================================================
    부산에코 — 기사 상세 스크립트
-   article.html?id=기사ID
+   · 정적 페이지: articles/{기사ID}.html  (본문 HTML 이 이미 들어 있음)
+   · 예전 주소:   article.html?id=기사ID  (계속 열리며 정적 주소로 정규화된다)
    ========================================================= */
 (function () {
   "use strict";
@@ -9,50 +10,65 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
-  const url = (id) => `article.html?id=${encodeURIComponent(id)}`;
+
+  // articles/ 폴더 안에서는 같은 폴더의 기사끼리, 루트 문서에서는 articles/ 아래로 링크한다.
+  const IN_ARTICLES = /\/articles\/[^/]+\.html$/.test(location.pathname);
+  const url = (id) => `${IN_ARTICLES ? "" : "articles/"}${encodeURIComponent(id)}.html`;
+  const STATIC_IN_PAGE = articlesPageId();
+
+  function articlesPageId() {
+    const id = document.body.getAttribute("data-article-page") || "";
+    return id && getArticle(id) ? id : "";
+  }
 
   const params = new URLSearchParams(location.search);
-  const article = getArticle(params.get("id")) || ARTICLES.find(a => a.isTop) || ARTICLES[0];
+  const article = getArticle(params.get("id")) || getArticle(STATIC_IN_PAGE) ||
+    ARTICLES.find(a => a.isTop) || ARTICLES[0];
+  // 정적 HTML 이 이미 이 기사를 담고 있으면 다시 그리지 않는다(검색 색인용 본문 유지).
+  const STATIC = STATIC_IN_PAGE === article.id;
   const ordered = byDate(ARTICLES);
   const idx = ordered.findIndex(a => a.id === article.id);
 
-  document.title = `${article.title} | 부산에코`;
-  document.querySelector('meta[name="description"]').setAttribute("content", article.summary.slice(0, 140));
-  document.querySelector('meta[property="og:image"]')?.setAttribute("content", `assets/img/${article.image}-wide.jpg`);
+  if (!STATIC) {
+    document.title = `${article.title} | 부산에코`;
+    document.querySelector('meta[name="description"]').setAttribute("content", article.summary.slice(0, 140));
+    document.querySelector('meta[property="og:image"]')?.setAttribute("content", `assets/img/${article.image}-wide.jpg`);
 
-  /* ---------- 검색·공유용 메타 (article.html?id= 기준 자기 URL) ---------- */
-  (function () {
-    const canonicalUrl = `https://busaneco.co.kr/article.html?id=${encodeURIComponent(article.id)}`;
-    let link = document.querySelector('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement("link");
-      link.rel = "canonical";
-      document.head.appendChild(link);
-    }
-    link.href = canonicalUrl;
-    const meta = (attr, key, content) => {
-      let el = document.querySelector(`meta[${attr}="${key}"]`);
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute(attr, key);
-        document.head.appendChild(el);
+    /* ---------- 검색·공유용 메타 (예전 주소는 정적 기사 주소로 정규화) ---------- */
+    (function () {
+      const canonicalUrl = `https://busaneco.co.kr/articles/${encodeURIComponent(article.id)}.html`;
+      let link = document.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "canonical";
+        document.head.appendChild(link);
       }
-      el.setAttribute("content", content);
-    };
-    meta("property", "og:url", canonicalUrl);
-    meta("property", "og:title", `${article.title} | 부산에코`);
-    meta("property", "og:type", "article");
-    meta("property", "og:site_name", "부산에코");
-    meta("property", "og:locale", "ko_KR");
-  })();
+      link.href = canonicalUrl;
+      const meta = (attr, key, content) => {
+        let el = document.querySelector(`meta[${attr}="${key}"]`);
+        if (!el) {
+          el = document.createElement("meta");
+          el.setAttribute(attr, key);
+          document.head.appendChild(el);
+        }
+        el.setAttribute("content", content);
+      };
+      meta("property", "og:url", canonicalUrl);
+      meta("property", "og:title", `${article.title} | 부산에코`);
+      meta("property", "og:type", "article");
+      meta("property", "og:site_name", "부산에코");
+      meta("property", "og:locale", "ko_KR");
+      meta("property", "og:image", `https://busaneco.co.kr/assets/img/${article.image}-wide.jpg`);
+    })();
 
-  /* ---------- 헤더 ---------- */
-  const crumbCat = $("#crumbCat");
-  crumbCat.textContent = article.category;
-  crumbCat.href = `index.html?cat=${encodeURIComponent(article.category)}`;
-  $$(".gnb-item").forEach(a => a.classList.toggle("active", a.dataset.cat === article.category));
+    /* ---------- 헤더 ---------- */
+    const crumbCat = $("#crumbCat");
+    crumbCat.textContent = article.category;
+    crumbCat.href = `index.html?cat=${encodeURIComponent(article.category)}`;
+    $$(".gnb-item").forEach(a => a.classList.toggle("active", a.dataset.cat === article.category));
+  }
 
-  $("#articleHead").innerHTML = `
+  if (!STATIC) $("#articleHead").innerHTML = `
     <a class="kicker ${article.isBreaking ? "breaking" : ""}" href="index.html?cat=${encodeURIComponent(article.category)}">
       <span class="bar"></span>${esc(article.kicker)} · ${esc(article.category)}
     </a>
@@ -83,6 +99,7 @@
 
   /* ---------- 본문 ---------- */
   function block(b) {
+    const img = IN_ARTICLES ? "../assets/img/" : "assets/img/";
     switch (b.type) {
       case "h2": return `<h2 class="ko">${esc(b.text)}</h2>`;
       case "quote":
@@ -90,7 +107,7 @@
       case "list":
         return `<ul class="body-list">${b.items.map(i => `<li class="ko">${esc(i)}</li>`).join("")}</ul>`;
       case "figure":
-        return `<figure class="figure"><img src="assets/img/${b.image}-wide.jpg" alt="${esc(b.alt || "")}" loading="lazy">
+        return `<figure class="figure"><img src="${img}${b.image}-wide.jpg" alt="${esc(b.alt || "")}" loading="lazy">
           ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
       default:
         return `<p class="ko">${esc(b.text)}</p>`;
@@ -99,15 +116,17 @@
 
   const bodyHtml = [
     article.image ? `<figure class="figure">
-        <img src="assets/img/${article.image}-wide.jpg" alt="${esc(article.title)}" width="1280" height="720">
+        <img src="${IN_ARTICLES ? "../assets/img/" : "assets/img/"}${article.image}-wide.jpg" alt="${esc(article.title)}" width="1280" height="720">
         ${article.imageCaption ? `<figcaption>${esc(article.imageCaption)}</figcaption>` : ""}
       </figure>` : "",
     `<p class="lead ko">${esc(article.lead || article.summary)}</p>`
   ].concat(article.body.map(block)).join("");
 
-  $("#articleBody").innerHTML = bodyHtml;
-  $("#articleTags").innerHTML = (article.tags || []).map(t =>
-    `<a class="tag" href="index.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("");
+  if (!STATIC) {
+    $("#articleBody").innerHTML = bodyHtml;
+    $("#articleTags").innerHTML = (article.tags || []).map(t =>
+      `<a class="tag" href="${IN_ARTICLES ? "../" : ""}index.html?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("");
+  }
 
   /* ---------- 글자 크기 ---------- */
   const bodyEl = $("#articleBody");
@@ -271,35 +290,37 @@
   }
   renderComments();
 
-  /* ---------- 사이드: 많이 본 뉴스 ---------- */
-  $("#top5").innerHTML = byViews(5).map((a, i) => `
-    <li><a href="${url(a.id)}">
-      <span class="rank">${String(i + 1).padStart(2, "0")}</span>
-      <span class="t ko">${esc(a.title)}</span>
-    </a></li>`).join("");
+  if (!STATIC) {
+    /* ---------- 사이드: 많이 본 뉴스 ---------- */
+    $("#top5").innerHTML = byViews(5).map((a, i) => `
+      <li><a href="${url(a.id)}">
+        <span class="rank">${String(i + 1).padStart(2, "0")}</span>
+        <span class="t ko">${esc(a.title)}</span>
+      </a></li>`).join("");
 
-  /* ---------- 관련 기사 ---------- */
-  const related = ARTICLES
-    .filter(a => a.id !== article.id)
-    .sort((a, b) => (b.category === article.category) - (a.category === article.category) || b.views - a.views)
-    .slice(0, 3);
-  $("#relatedGrid").innerHTML = related.map(a => `
-    <a class="d-card" href="${url(a.id)}">
-      <div class="d-img"><img src="assets/img/${a.image}-4x3.jpg" alt="" loading="lazy"></div>
-      <div class="d-body">
-        <div class="d-tag">${esc(a.category)}<span class="dist">· ${esc(a.district)}</span></div>
-        <h3 class="ko">${esc(a.title)}</h3>
-        <div class="d-meta">${esc(authorLabel(a))} · ${esc(a.date.replace(/-/g, "."))}</div>
-      </div>
-    </a>`).join("");
+    /* ---------- 관련 기사 ---------- */
+    const related = ARTICLES
+      .filter(a => a.id !== article.id)
+      .sort((a, b) => (b.category === article.category) - (a.category === article.category) || b.views - a.views)
+      .slice(0, 3);
+    $("#relatedGrid").innerHTML = related.map(a => `
+      <a class="d-card" href="${url(a.id)}">
+        <div class="d-img"><img src="${IN_ARTICLES ? "../assets/img/" : "assets/img/"}${a.image}-4x3.jpg" alt="" loading="lazy"></div>
+        <div class="d-body">
+          <div class="d-tag">${esc(a.category)}<span class="dist">· ${esc(a.district)}</span></div>
+          <h3 class="ko">${esc(a.title)}</h3>
+          <div class="d-meta">${esc(authorLabel(a))} · ${esc(a.date.replace(/-/g, "."))}</div>
+        </div>
+      </a>`).join("");
 
-  /* ---------- 이전·다음 ---------- */
-  const nav = $("#articleNav");
-  const prev = ordered[idx + 1];
-  const next = ordered[idx - 1];
-  nav.innerHTML = `
-    ${prev ? `<a href="${url(prev.id)}"><span class="lbl">이전 기사</span><span class="ttl ko">${esc(prev.title)}</span></a>` : `<span></span>`}
-    ${next ? `<a class="next" href="${url(next.id)}"><span class="lbl">다음 기사</span><span class="ttl ko">${esc(next.title)}</span></a>` : `<span></span>`}`;
+    /* ---------- 이전·다음 ---------- */
+    const nav = $("#articleNav");
+    const prev = ordered[idx + 1];
+    const next = ordered[idx - 1];
+    nav.innerHTML = `
+      ${prev ? `<a href="${url(prev.id)}"><span class="lbl">이전 기사</span><span class="ttl ko">${esc(prev.title)}</span></a>` : `<span></span>`}
+      ${next ? `<a class="next" href="${url(next.id)}"><span class="lbl">다음 기사</span><span class="ttl ko">${esc(next.title)}</span></a>` : `<span></span>`}`;
+  }
 
   /* ---------- 진행률 · 스크롤 ---------- */
   const bar = $("#readProgress");

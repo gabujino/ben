@@ -1,19 +1,26 @@
 /* =========================================================
-   부산에코 — 상단 실시간 부산 날씨 (Open-Meteo)
-   · 현재 기온 + WMO 날씨 코드 기반 한국어 상태
+   부산에코 — 실시간 부산 날씨·대기질 (Open-Meteo)
+   · 상단 유틸리티 바: 현재 기온 + WMO 날씨 코드 기반 한국어 상태
+   · 우측 '부산 에코 브리프': PM2.5·PM10·오존 + 기온·습도·풍속 (실측값만)
+   · 값이 오기 전이나 실패 시에는 가짜 숫자 대신 '-' 를 그대로 둔다
    · sessionStorage 12분 캐시로 페이지 이동 시 깜빡임 최소화
-   · API 실패 시 아무 문구 없이 조용히 숨김 (날짜만 남김)
    ========================================================= */
 (function () {
   "use strict";
 
   var LAT = 35.1796;
   var LON = 129.0756;
-  var API = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
+  var WX_API = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT +
     "&longitude=" + LON +
-    "&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
-  var STORE_KEY = "eco-wx-v1";
-  var TTL = 12 * 60 * 1000; // 12분
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code" +
+    "&wind_speed_unit=ms&timezone=Asia%2FSeoul";
+  // Open-Meteo 대기질 API (PM2.5·PM10·오존)
+  var AIR_API = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + LAT +
+    "&longitude=" + LON +
+    "&current=pm2_5,pm10,ozone&timezone=Asia%2FSeoul";
+  var STORE_KEY = "eco-wx-v2";
+  var TTL = 12 * 60 * 1000;      // 12분
+  var REFRESH = 10 * 60 * 1000;  // 열어 둔 화면은 10분마다 갱신
 
   /* WMO 날씨 코드 → 한국어 상태 + 이모지 */
   var WMO = {
@@ -47,30 +54,42 @@
     99: ["뇌우", "⛈️"]
   };
 
+  var wxData = null;   // {t, c, h, w}
+  var airData = null;  // {pm25, pm10, oz, at}
+  var inflight = false;
+
+  var num = function (v) { return typeof v === "number" && isFinite(v); };
+
+  /* ---------- 캐시 ---------- */
   function readCache() {
     try {
       var raw = window.sessionStorage.getItem(STORE_KEY);
       if (!raw) return null;
       var c = JSON.parse(raw);
-      if (!c || typeof c.t !== "number" || typeof c.c !== "number") return null;
-      if (Date.now() - c.at > TTL) return null;
+      if (!c || typeof c.at !== "number" || Date.now() - c.at > TTL) return null;
       return c;
     } catch (_) {
       return null;
     }
   }
 
-  function writeCache(t, c) {
+  function writeCache() {
     try {
-      window.sessionStorage.setItem(STORE_KEY, JSON.stringify({ at: Date.now(), t: t, c: c }));
+      window.sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        at: Date.now(),
+        wx: wxData,
+        air: airData
+      }));
     } catch (_) { /* 저장 공간을 쓸 수 없어도 화면은 정상 동작 */ }
   }
 
-  function render(temp, code) {
-    var ko = WMO[code] || ["맑음", "🌤️"];
+  /* ---------- 상단 유틸리티 바 · 마스트헤드 ---------- */
+  function renderTop(wx) {
+    if (!wx || !num(wx.t)) return;
+    var ko = WMO[wx.c] || ["맑음", "🌤️"];
     var label = ko[0];
     var icon = ko[1];
-    var t = Math.round(temp);
+    var t = Math.round(wx.t);
 
     var box = document.getElementById("utilWeather");
     if (box) {
@@ -93,41 +112,119 @@
     }
   }
 
-  function fail() {
-    var box = document.getElementById("utilWeather");
-    if (box) box.setAttribute("hidden", "");
+  /* ---------- 우측 에코 브리프 ---------- */
+  function pm25Grade(v) {
+    if (v <= 15) return ["좋음", "good"];
+    if (v <= 35) return ["보통", "fair"];
+    if (v <= 75) return ["나쁨", "bad"];
+    return ["매우나쁨", "worst"];
   }
 
-  /* 1) 캐시가 있으면 즉시 그린다 */
-  var cached = readCache();
-  if (cached) render(cached.t, cached.c);
-
-  /* 2) 최신값을 받아 갱신한다 */
-  if (!("fetch" in window)) {
-    if (!cached) fail();
-    return;
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
   }
 
-  var ctrl = "AbortController" in window ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+  function hourLabel(iso) {
+    var m = /T(\d{2}:\d{2})/.exec(String(iso || ""));
+    return m ? m[1] : "";
+  }
 
-  window.fetch(API, ctrl ? { signal: ctrl.signal } : undefined)
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(function (data) {
-      var cur = data && data.current;
-      if (!cur || typeof cur.temperature_2m !== "number" || typeof cur.weather_code !== "number") {
-        throw new Error("bad payload");
+  function renderBrief() {
+    var body = document.getElementById("briefBody");
+    if (!body) return;
+
+    var air = airData || {};
+    var wx = wxData || {};
+
+    if (num(air.pm25)) {
+      setText("briefPm25", air.pm25.toFixed(1));
+      var g = pm25Grade(air.pm25);
+      var badge = document.getElementById("briefGrade");
+      if (badge) {
+        badge.textContent = g[0];
+        badge.className = "grade " + g[1];
       }
-      render(cur.temperature_2m, cur.weather_code);
-      writeCache(cur.temperature_2m, cur.weather_code);
-    })
-    .catch(function () {
-      if (!cached) fail();
-    })
-    .then(function () {
-      if (timer) clearTimeout(timer);
+    }
+    setText("briefPm10", num(air.pm10) ? air.pm10.toFixed(1) : "-");
+    setText("briefOzone", num(air.oz) ? air.oz.toFixed(1) : "-");
+    setText("briefTemp", num(wx.t) ? Math.round(wx.t) + "" : "-");
+    setText("briefHum", num(wx.h) ? Math.round(wx.h) + "" : "-");
+    setText("briefWind", num(wx.w) ? wx.w.toFixed(1) : "-");
+
+    var stamp = hourLabel(air.at) || hourLabel(wx.at) || "";
+    setText("briefStamp", stamp ? stamp + " 기준" : "-");
+
+    body.setAttribute("aria-busy", (num(air.pm25) || num(wx.t)) ? "false" : "true");
+  }
+
+  function briefFail() {
+    var body = document.getElementById("briefBody");
+    if (!body) return;
+    if (!num((airData || {}).pm25) && !num((wxData || {}).t)) {
+      setText("briefStamp", "실시간 자료를 불러오지 못했습니다");
+      body.setAttribute("aria-busy", "false");
+    }
+  }
+
+  /* ---------- 요청 ---------- */
+  function getJSON(url) {
+    if (!("fetch" in window)) return Promise.reject(new Error("no fetch"));
+    var ctrl = "AbortController" in window ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7000) : null;
+    return window.fetch(url, ctrl ? { signal: ctrl.signal, cache: "no-store" } : undefined)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (timer) clearTimeout(timer);
+        return data;
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+  }
+
+  function loadAll() {
+    if (inflight) return;
+    inflight = true;
+    var wxReq = getJSON(WX_API).then(function (data) {
+      var cur = data && data.current;
+      if (!cur || !num(cur.temperature_2m)) throw new Error("bad weather payload");
+      wxData = { t: cur.temperature_2m, c: cur.weather_code, h: cur.relative_humidity_2m, w: cur.wind_speed_10m, at: cur.time };
+      renderTop(wxData);
+      renderBrief();
+    }).catch(function () { /* 날씨 실패는 조용히 넘어간다 */ });
+
+    var airReq = getJSON(AIR_API).then(function (data) {
+      var cur = data && data.current;
+      if (!cur || (!num(cur.pm2_5) && !num(cur.pm10) && !num(cur.ozone))) throw new Error("bad air payload");
+      airData = { pm25: cur.pm2_5, pm10: cur.pm10, oz: cur.ozone, at: cur.time };
+      renderBrief();
+    }).catch(function () { /* 대기질 실패도 조용히 넘어간다 */ });
+
+    Promise.all([wxReq, airReq]).then(function () {
+      if (wxData || airData) writeCache();
+      if (!num((airData || {}).pm25) && !num((wxData || {}).t)) briefFail();
+      inflight = false;
     });
+  }
+
+  /* ---------- 시작 ---------- */
+  var cached = readCache();
+  if (cached) {
+    if (cached.wx && num(cached.wx.t)) { wxData = cached.wx; renderTop(wxData); }
+    if (cached.air) airData = cached.air;
+    renderBrief();
+  } else {
+    renderBrief();  // '불러오는 중' 상태를 그대로 보여준다(가짜 수치 없음)
+  }
+  loadAll();
+
+  /* 열어 둔 화면도 주기적으로 갱신 (탭이 보일 때만) */
+  setInterval(function () {
+    if (document.hidden) return;
+    loadAll();
+  }, REFRESH);
 })();

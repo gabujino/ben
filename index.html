@@ -31,9 +31,10 @@
 <link rel="icon" href="assets/img/emblem.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff2">
-<link rel="stylesheet" href="assets/css/style.css?v=20261129-14">
+<link rel="stylesheet" href="assets/css/style.css?v=20261129-15">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -141,7 +142,7 @@
             </div>
           </div>
 
-          <div class="brief" aria-label="부산 에코 브리프">
+          <div class="brief" id="ecoBrief" aria-label="부산 에코 브리프 (Open-Meteo 실시간)">
             <div class="brief-head">
               <h3>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6FE3C2" stroke-width="2.2"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M17.7 6.3l1.4-1.4M4.9 19.1l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>
@@ -149,39 +150,39 @@
               </h3>
               <span class="live"><i></i>LIVE</span>
             </div>
-            <div class="brief-body">
+            <div class="brief-body" id="briefBody" aria-busy="true">
               <div class="brief-main">
                 <div>
                   <div class="label">초미세먼지 PM2.5 · 부산</div>
-                  <div class="value">18<span>㎍/㎥</span></div>
+                  <div class="value"><b id="briefPm25">-</b><span>㎍/㎥</span></div>
                 </div>
-                <span class="grade">좋음</span>
+                <span class="grade pending" id="briefGrade">-</span>
               </div>
               <div class="brief-rows">
                 <div class="brief-row">
-                  <div class="k">해수 온도</div>
-                  <div class="v">16.2<small>℃</small></div>
+                  <div class="k">미세먼지 PM10</div>
+                  <div class="v"><b id="briefPm10">-</b><small>㎍/㎥</small></div>
                 </div>
                 <div class="brief-row">
-                  <div class="k">해수욕장 수질</div>
-                  <div class="v">적합 <small>광안리</small></div>
+                  <div class="k">오존 O₃</div>
+                  <div class="v"><b id="briefOzone">-</b><small>㎍/㎥</small></div>
                 </div>
                 <div class="brief-row">
-                  <div class="k">오존 농도</div>
-                  <div class="v">0.028<small>ppm</small></div>
+                  <div class="k">기온</div>
+                  <div class="v"><b id="briefTemp">-</b><small>℃</small></div>
                 </div>
                 <div class="brief-row">
-                  <div class="k">조수 간만</div>
-                  <div class="v">만조 <small>14:22</small></div>
+                  <div class="k">습도</div>
+                  <div class="v"><b id="briefHum">-</b><small>%</small></div>
                 </div>
-              </div>
-              <div class="brief-bar">
-                <div class="bar-label"><span>2050 탄소중립 감축률</span><span>62%</span></div>
-                <div class="track"><div class="fill"></div></div>
+                <div class="brief-row wide">
+                  <div class="k">풍속</div>
+                  <div class="v"><b id="briefWind">-</b><small>m/s</small></div>
+                </div>
               </div>
               <div class="brief-foot">
-                <span>부산시·환경부 실시간 자료</span>
-                <span>07:10 갱신</span>
+                <span>출처 Open-Meteo</span>
+                <span id="briefStamp">불러오는 중</span>
               </div>
             </div>
           </div>
@@ -369,7 +370,7 @@
 </button>
 
 <script src="assets/js/data.js?v=20261129-13"></script>
-<script src="assets/js/site.js?v=20261129-10"></script>
-<script src="assets/js/weather.js?v=20261129-2"></script>
+<script src="assets/js/site.js?v=20261129-11"></script>
+<script src="assets/js/weather.js?v=20261129-3"></script>
 </body>
 </html>
