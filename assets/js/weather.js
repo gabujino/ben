@@ -71,7 +71,6 @@
     var label = ko[0];
     var icon = ko[1];
     var t = Math.round(temp);
-    var text = icon + " 부산 " + label;
 
     var box = document.getElementById("utilWeather");
     if (box) {
@@ -92,8 +91,6 @@
       if (mt) mt.textContent = t + "°";
       if (md) md.textContent = "부산 " + label;
     }
-
-    document.documentElement.setAttribute("data-wx", text + " " + t + "℃");
   }
 
   function fail() {
