@@ -392,4 +392,9 @@
   /* ---------- 오늘 기사 수 ---------- */
   const todayCount = $("#todayCount");
   if (todayCount) todayCount.textContent = `주요 기사 ${ARTICLES.length}건`;
+  const todayLatest = $("#todayLatest");
+  if (todayLatest) {
+    const todayN = ARTICLES.filter(a => a.date === SITE.dateIso).length;
+    todayLatest.textContent = `오늘 ${todayN}건`;
+  }
 })();
