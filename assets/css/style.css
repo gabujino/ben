@@ -191,9 +191,9 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .mast-meta { font-size: 11.5px; color: var(--muted); line-height: 1.6; letter-spacing: 0; }
 .mast-meta b { display: block; color: var(--ink-2); font-size: 12px; font-weight: 600; }
-.mast-meta.right { text-align: right; }
+.mast-meta.right { grid-column: 3; grid-row: 1; text-align: right; }
 
-.brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.brand { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .brand-link { display: flex; align-items: center; gap: 14px; }
 .brand-mark { width: 52px; height: 52px; flex: none; }
 .brand-name {
@@ -1007,6 +1007,7 @@ body.share-open { overflow: hidden; }
 @media (max-width: 900px) {
   :root { --gutter: 18px; }
   .masthead .wrap { grid-template-columns: 1fr; justify-items: center; gap: 12px; padding-top: 16px; padding-bottom: 14px; }
+  .brand { grid-column: auto; grid-row: auto; }
   .mast-meta { display: none; }
   .brand-name { font-size: 40px; }
   .brand-mark { width: 42px; height: 42px; }
