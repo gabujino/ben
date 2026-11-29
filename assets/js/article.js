@@ -239,7 +239,7 @@
   });
 
   /* ---------- 댓글 ---------- */
-  const comments = [];
+  const comments = (article.comments || []).map(c => ({ name: c.name, text: c.text, when: c.when || "방금 전" }));
   const cList = $("#comments");
   const cCount = $("#commentCount");
   $("#commentForm").addEventListener("submit", (e) => {
@@ -247,7 +247,7 @@
     const name = ($("#commentName").value || "부산 시민").trim().slice(0, 12);
     const text = $("#commentText").value.trim();
     if (!text) return;
-    comments.unshift({ name, text, at: new Date() });
+    comments.unshift({ name, text, when: "방금 전" });
     $("#commentText").value = "";
     renderComments();
     toast("의견이 등록되었습니다.");
@@ -256,7 +256,7 @@
     cCount.textContent = `(${comments.length})`;
     cList.innerHTML = comments.map(c => `
       <div class="comment">
-        <div class="c-head"><b>${esc(c.name)}</b><time>방금 전</time></div>
+        <div class="c-head"><b>${esc(c.name)}</b><time>${esc(c.when || "방금 전")}</time></div>
         <p class="ko">${esc(c.text)}</p>
       </div>`).join("");
   }
