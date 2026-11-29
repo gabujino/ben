@@ -14,8 +14,6 @@ const SITE = {
   dateIso: "2026-11-29",
   weather: { temp: "12.4", cond: "맑음", dust: "좋음", dustValue: "18" },
   office: "부산광역시",
-  phone: "051-000-0000",
-  email: "news@busaneco.kr",
   operator: "조창우",
   note: "비영리 개인 지역·환경 정보 아카이브 · 광고 및 영리 목적 없이 운영됩니다"
 };
