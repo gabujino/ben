@@ -262,7 +262,7 @@
   window.ecoToast = toast;
 
   /* ---------- 모달 ---------- */
-  const modals = { report: $("#reportModal"), subscribe: $("#subscribeModal") };
+  const modals = { report: $("#reportModal") };
   function openModal(key) {
     Object.values(modals).forEach(m => m && m.classList.remove("open"));
     if (modals[key]) {
@@ -292,17 +292,25 @@
       gnbShell.classList.remove("menu-open");
     }
   });
+  /* 제보는 서버로 전송하지 않고 이 브라우저에만 보관한다(수집·전송 고지와 일치) */
   $("#reportForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    const form = e.target;
+    const body = ($("#rpBody")?.value || "").trim();
+    if (!body) return;
+    const entry = {
+      name: ($("#rpName")?.value || "").trim().slice(0, 20),
+      body: body.slice(0, 2000),
+      at: new Date().toISOString()
+    };
+    try {
+      const key = "eco-reports";
+      const prev = JSON.parse(localStorage.getItem(key) || "[]");
+      localStorage.setItem(key, JSON.stringify([entry, ...prev].slice(0, 20)));
+    } catch (_) { /* 저장 공간을 쓸 수 없어도 화면은 정상 동작 */ }
+    form.reset();
     closeModals();
-    e.target.reset();
-    toast("제보가 접수되었습니다. 확인 후 연락드리겠습니다.");
-  });
-  $("#subForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    closeModals();
-    e.target.reset();
-    toast("뉴스레터 구독이 신청되었습니다. 매주 금요일 보내드립니다.");
+    toast("제보를 남겨 주셔서 감사합니다.");
   });
 
   /* ---------- 검색 ---------- */
@@ -374,7 +382,7 @@
   onScroll();
   toTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  /* ---------- 진입 파라미터 (검색·제보·구독) ---------- */
+  /* ---------- 진입 파라미터 (검색·제보) ---------- */
   (function initFromUrl() {
     const q = qp.get("q");
     if (q) {
@@ -385,7 +393,7 @@
       openSearch();
     }
     const h = location.hash.replace("#", "");
-    if (h === "report" || h === "subscribe") {
+    if (h === "report") {
       openModal(h);
       history.replaceState(null, "", location.pathname + location.search);
     }

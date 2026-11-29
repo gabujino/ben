@@ -50,8 +50,7 @@
       </div>
     </div>
     <div class="util-right">
-      <button class="util-btn primary" type="button" data-open="subscribe">구독하기</button>
-      <button class="util-btn" type="button" data-open="report">제보하기</button>
+      <button class="util-btn primary" type="button" data-open="report">제보하기</button>
       <button class="search-toggle" type="button" id="searchOpen" aria-label="기사 검색">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6" stroke-linecap="round"/></svg>
       </button>
@@ -201,12 +200,12 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0D7A5F" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h16v14H4z"/><path d="m4 6 8 6 8-6"/></svg>
                 부산의 소식을 보내주세요
               </h3>
-              <p>보내주신 소식은 확인 후 반영합니다. 발신자 정보는 보호됩니다.</p>
+              <p>부산의 현장을 가장 잘 아는 사람은 그곳에 있는 사람입니다. 제보자 신원은 보호됩니다.</p>
             </div>
             <div class="cta-body">
               <div class="cta-row">
                 <button class="cta-btn" type="button" data-open="report">제보하기</button>
-                <button class="cta-btn ghost" type="button" data-open="subscribe">뉴스레터 구독</button>
+                <a class="cta-btn ghost" href="markets.html">증시 시세 보기</a>
               </div>
             </div>
           </div>
@@ -295,7 +294,6 @@
         <h4>참여</h4>
         <ul>
           <li><a href="#" data-open="report">제보하기</a></li>
-          <li><a href="#" data-open="subscribe">뉴스레터 구독</a></li>
           <li><a href="#" data-cat="오피니언">독자 투고</a></li>
           <li><a href="#" data-open="report">정정 요청</a></li>
         </ul>
@@ -324,6 +322,7 @@
       </div>
       <p class="copyright">
         <strong>부산에코의 모든 글·사진의 저작권은 운영자에게 있습니다. 인용할 때는 출처를 밝혀 주세요.</strong><br>
+        기사에 쓰인 이미지는 실제 사건·인물을 촬영한 사진이 아니라 부산에코가 인공지능(AI)으로 제작한 이미지입니다.<br>
         무단 전재·재배포 및 AI 학습용 수집을 금합니다. ⓒ 부산에코. All rights reserved.
       </p>
     </div>
@@ -346,7 +345,7 @@
   </div>
 </div>
 
-<!-- 제보 / 구독 모달 -->
+<!-- 제보 모달 -->
 <div class="modal-root" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
   <div class="modal-backdrop" data-close></div>
   <div class="modal">
@@ -356,12 +355,8 @@
     </div>
     <form class="modal-body" id="reportForm">
       <div class="field">
-        <label for="rpName">이름 (선택)</label>
+        <label for="rpName">이름 또는 닉네임 (선택)</label>
         <input id="rpName" type="text" placeholder="익명으로 제보해도 됩니다">
-      </div>
-      <div class="field">
-        <label for="rpContact">연락처 또는 이메일 (선택)</label>
-        <input id="rpContact" type="text" placeholder="확인 과정에서만 사용합니다">
       </div>
       <div class="field">
         <label for="rpBody">제보 내용</label>
@@ -369,34 +364,9 @@
       </div>
       <div class="modal-actions">
         <button class="btn line" type="button" data-close>취소</button>
-        <button class="btn" type="submit">제보 보내기</button>
+        <button class="btn" type="submit">제보 남기기</button>
       </div>
-      <p class="form-note">제보자 신원은 보호되며, 확인 후 콘텐츠로 정리해 전할 수 있습니다.</p>
-    </form>
-  </div>
-</div>
-
-<div class="modal-root" id="subscribeModal" role="dialog" aria-modal="true" aria-labelledby="subTitle">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="subTitle">뉴스레터 구독</h3>
-      <button class="modal-close" type="button" data-close aria-label="닫기">✕</button>
-    </div>
-    <form class="modal-body" id="subForm">
-      <div class="field">
-        <label for="subName">이름</label>
-        <input id="subName" type="text" placeholder="구독자 이름">
-      </div>
-      <div class="field">
-        <label for="subEmail">이메일</label>
-        <input id="subEmail" type="email" placeholder="you@example.com" required>
-      </div>
-      <div class="modal-actions">
-        <button class="btn line" type="button" data-close>취소</button>
-        <button class="btn" type="submit">구독 신청</button>
-      </div>
-      <p class="form-note">매주 금요일, 부산의 환경·해양·경제 소식을 한 통으로 보내드립니다.</p>
+      <p class="form-note">제보자 신원은 보호됩니다. 남긴 제보는 이 브라우저에 보관되며, 운영자에게 자동으로 전송되지는 않습니다.</p>
     </form>
   </div>
 </div>
@@ -406,7 +376,7 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 7-7 7 7"/></svg>
 </button>
 
-<script src="assets/js/data.js?v=20261129-12"></script>
-<script src="assets/js/site.js?v=20261129-9"></script>
+<script src="assets/js/data.js?v=20261129-13"></script>
+<script src="assets/js/site.js?v=20261129-10"></script>
 </body>
 </html>

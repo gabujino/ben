@@ -239,7 +239,12 @@
   });
 
   /* ---------- 댓글 ---------- */
-  const comments = (article.comments || []).map(c => ({ name: c.name, text: c.text, when: c.when || "방금 전" }));
+  const savedKey = `eco-comments:${article.id}`;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(savedKey) || "[]"); } catch (_) { saved = []; }
+  const comments = saved.concat(
+    (article.comments || []).map(c => ({ name: c.name, text: c.text, when: c.when || "방금 전" }))
+  );
   const cList = $("#comments");
   const cCount = $("#commentCount");
   $("#commentForm").addEventListener("submit", (e) => {
@@ -249,6 +254,10 @@
     if (!text) return;
     comments.unshift({ name, text, when: "방금 전" });
     $("#commentText").value = "";
+    try {
+      const mine = JSON.parse(localStorage.getItem(savedKey) || "[]");
+      localStorage.setItem(savedKey, JSON.stringify([{ name, text, when: "방금 전" }, ...mine].slice(0, 50)));
+    } catch (_) { /* 저장 공간을 쓸 수 없어도 화면은 정상 동작 */ }
     renderComments();
     toast("의견이 등록되었습니다.");
   });
