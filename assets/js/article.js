@@ -20,6 +20,32 @@
   document.querySelector('meta[name="description"]').setAttribute("content", article.summary.slice(0, 140));
   document.querySelector('meta[property="og:image"]')?.setAttribute("content", `assets/img/${article.image}-wide.jpg`);
 
+  /* ---------- 검색·공유용 메타 (article.html?id= 기준 자기 URL) ---------- */
+  (function () {
+    const canonicalUrl = `https://busaneco.co.kr/article.html?id=${encodeURIComponent(article.id)}`;
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = canonicalUrl;
+    const meta = (attr, key, content) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+    meta("property", "og:url", canonicalUrl);
+    meta("property", "og:title", `${article.title} | 부산에코`);
+    meta("property", "og:type", "article");
+    meta("property", "og:site_name", "부산에코");
+    meta("property", "og:locale", "ko_KR");
+  })();
+
   /* ---------- 헤더 ---------- */
   const crumbCat = $("#crumbCat");
   crumbCat.textContent = article.category;
