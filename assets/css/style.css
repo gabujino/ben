@@ -231,8 +231,11 @@ input, textarea, select { font: inherit; color: inherit; }
   transition: box-shadow .2s;
 }
 .gnb-shell.stuck { box-shadow: 0 6px 18px rgba(15, 41, 66, .09); }
-.gnb { display: flex; align-items: stretch; justify-content: space-between; height: 50px; }
-.gnb-list { display: flex; align-items: stretch; gap: 0; }
+/* 메뉴 항목은 li 가 아니라 a(.gnb-item) 높이가 내용 높이라서, li 를 플렉스로 두고
+   a 를 세로 가운데에 놓아야 50px 바 안에서 글자·밑줄이 정가운데에 온다 */
+.gnb { display: flex; align-items: center; justify-content: space-between; height: 50px; }
+.gnb-list { display: flex; align-items: center; gap: 0; }
+.gnb-list > li { display: flex; align-items: center; }
 .gnb-item {
   position: relative; display: flex; align-items: center;
   padding: 0 20px; font-size: 15.5px; font-weight: 600; color: var(--ink-2);
