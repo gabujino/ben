@@ -1,5 +1,5 @@
 /* =========================================================
-   부산에코신문 — 기사 상세 스크립트 (시안)
+   부산에코 — 기사 상세 스크립트 (시안)
    article.html?id=기사ID
    ========================================================= */
 (function () {
@@ -16,7 +16,7 @@
   const ordered = byDate(ARTICLES);
   const idx = ordered.findIndex(a => a.id === article.id);
 
-  document.title = `${article.title} | 부산에코신문`;
+  document.title = `${article.title} | 부산에코`;
   document.querySelector('meta[name="description"]').setAttribute("content", article.summary.slice(0, 140));
   document.querySelector('meta[property="og:image"]')?.setAttribute("content", `assets/img/${article.image}-wide.jpg`);
 

@@ -1,6 +1,6 @@
 /* =========================================================================
-   부산에코신문 (BUSAN ECO NEWS) — Design System
-   창간 준비용 시안 · 2026.11
+   부산에코 (BUSAN ECO) — Design System
+   비영리 개인 지역·환경 정보 아카이브 · 2026.11 시범 운영
    ========================================================================= */
 
 /* ---------- 0. Web font: 나눔바른고딕 (NanumBarunGothic) ----------
@@ -960,7 +960,7 @@ body.cat-view .cat-panel { display: block; }
   .gnb-item:first-child { padding-left: 14px; }
   .gnb-item:first-child::after { left: 50%; }
   .gnb-brand, .gnb-right, .menu-btn { display: none; }
-  /* 스크롤 후 고정 상태에서도 제호를 다시 띄우지 않는다 (네비 폭을 잠식해 글자가 잘리던 원인) */
+  /* 스크롤 후 고정 상태에서도 사이트 이름을 다시 띄우지 않는다 (네비 폭을 잠식해 글자가 잘리던 원인) */
   .gnb-shell.stuck .gnb-brand { display: none; }
   .hero-mini { display: none; }
   .page { padding-top: 18px; }
