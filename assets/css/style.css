@@ -383,9 +383,6 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .meta .sep { width: 1px; height: 10px; background: var(--line-strong); }
 .meta .author { color: var(--ink-2); font-weight: 600; }
-.meta .views::before {
-  content: "◉"; font-size: 9px; margin-right: 4px; color: var(--muted-2); vertical-align: 1px;
-}
 
 /* hero middle list */
 .hero-list { display: flex; flex-direction: column; }

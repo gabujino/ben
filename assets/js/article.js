@@ -81,7 +81,7 @@
           <b>${esc(article.author)}</b>
           ${esc(article.authorRole)}
         </span>
-        <span class="date">${esc(article.date.replace(/-/g, "."))} ${esc(article.time)} 입력 · 조회 ${article.views.toLocaleString()}</span>
+        <span class="date">${esc(article.date.replace(/-/g, "."))} ${esc(article.time)} 입력</span>
       </div>
       <div class="tools">
         <div class="font-tools" role="group" aria-label="글자 크기">
@@ -291,8 +291,8 @@
   renderComments();
 
   if (!STATIC) {
-    /* ---------- 사이드: 많이 본 뉴스 ---------- */
-    $("#top5").innerHTML = byViews(5).map((a, i) => `
+    /* ---------- 사이드: 최신 주요 뉴스 ---------- */
+    $("#top5").innerHTML = latestMajor(5).map((a, i) => `
       <li><a href="${url(a.id)}">
         <span class="rank">${String(i + 1).padStart(2, "0")}</span>
         <span class="t ko">${esc(a.title)}</span>
@@ -301,7 +301,8 @@
     /* ---------- 관련 기사 ---------- */
     const related = ARTICLES
       .filter(a => a.id !== article.id)
-      .sort((a, b) => (b.category === article.category) - (a.category === article.category) || b.views - a.views)
+      .sort((a, b) => (b.category === article.category) - (a.category === article.category) ||
+        (b.date + b.time).localeCompare(a.date + a.time))
       .slice(0, 3);
     $("#relatedGrid").innerHTML = related.map(a => `
       <a class="d-card" href="${url(a.id)}">

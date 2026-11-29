@@ -76,8 +76,6 @@
         <span class="author">${esc(authorLabel(top))}</span>
         <span class="sep"></span>
         <span>${dateKo(top.date)} ${top.time}</span>
-        <span class="sep"></span>
-        <span class="views">${top.views.toLocaleString()}</span>
       </div>
       <div class="hero-mini">
         <div class="hm-head"><span class="dot"></span>지금 부산에서는</div>
@@ -105,10 +103,10 @@
         </a>`).join("");
   }
 
-  /* ---------- 많이 본 뉴스 TOP5 ---------- */
+  /* ---------- 최신 주요 뉴스 5건 ---------- */
   const top5 = $("#top5");
   if (top5) {
-    top5.innerHTML = byViews(5).map((a, i) => `
+    top5.innerHTML = latestMajor(5).map((a, i) => `
       <li><a href="${url(a.id)}">
         <span class="rank">${String(i + 1).padStart(2, "0")}</span>
         <span class="t ko">${esc(a.title)}</span>
@@ -124,7 +122,7 @@
           <div class="d-tag">${esc(opts.tag || a.category)}<span class="dist">· ${esc(a.district)}</span></div>
           <h3 class="ko">${esc(a.title)}</h3>
           <p class="d-sum ko">${esc(a.summary)}</p>
-          <div class="d-meta">${esc(authorLabel(a))} · ${timeAgo(a.date, a.time)} · 조회 ${a.views.toLocaleString()}</div>
+          <div class="d-meta">${esc(authorLabel(a))} · ${timeAgo(a.date, a.time)}</div>
         </div>
       </a>`;
   }
