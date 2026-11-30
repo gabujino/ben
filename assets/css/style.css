@@ -1062,9 +1062,17 @@ body.share-open { overflow: hidden; }
   .article-title { font-size: 30px; }
   .article-sub { font-size: 16px; }
   .related-grid { grid-template-columns: 1fr 1fr; }
-  .utility .wrap { height: auto; padding-top: 7px; padding-bottom: 7px; flex-wrap: wrap; gap: 6px; }
+  /* 상단 유틸리티 바: 모바일에서도 날짜·날씨·검색을 무조건 한 줄로 (2026-11-30) */
+  .utility .wrap {
+    height: auto; min-height: 38px; padding-top: 5px; padding-bottom: 5px;
+    flex-wrap: nowrap; gap: 10px;
+  }
+  .util-left {
+    flex: 1 1 auto; flex-wrap: nowrap; white-space: nowrap;
+    min-width: 0; gap: 10px; overflow: hidden;
+  }
   .util-weather .sep, .util-weather .heavy { display: none; }
-  .util-right { margin-left: auto; }
+  .util-right { margin-left: auto; flex: none; }
 }
 @media (max-width: 720px) {
   .hero { grid-template-columns: 1fr; border: 0; box-shadow: none; background: transparent; }
@@ -1109,17 +1117,30 @@ body.share-open { overflow: hidden; }
   .brand-name { font-size: 30px; }
   .brand-mark { width: 36px; height: 36px; }
   .util-btn { padding: 4px 8px; font-size: 11.5px; }
-  .util-date { font-size: 11.5px; }
+  .util-date { font-size: 11px; letter-spacing: -0.03em; }
   .util-issue { display: none; }
-  /* 좁은 화면에서도 날씨는 날짜 옆에 한 줄로 유지 */
-  .util-weather { font-size: 11.5px; gap: 0; }
-  .util-weather .wx { gap: 4px; }
-  .utility .wrap { flex-wrap: wrap; }
-  .util-left { flex-wrap: wrap; white-space: normal; min-width: 0; gap: 10px; }
+  /* 좁은 화면에서도 날짜·날씨·검색은 한 줄 고정 (줄바꿈 금지) */
+  .util-weather { font-size: 11px; gap: 0; flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+  .util-weather .wx { gap: 4px; flex: none; }
+  .util-weather .wx-ico { font-size: 11px; }
+  .utility .wrap { flex-wrap: nowrap; gap: 8px; }
+  .util-left { flex: 1 1 auto; flex-wrap: nowrap; white-space: nowrap; min-width: 0; gap: 8px; overflow: hidden; }
+  .util-right { flex: none; gap: 4px; }
+  .search-toggle { flex: none; }
   .mast-weather { display: none; }
   .eco-grid { grid-template-columns: 1fr; }
   .hero-title { font-size: 23px; }
   .page-head h1 { font-size: 22px; }
+}
+/* 아주 좁은 화면(320~360px): 날짜·날씨 글자와 간격을 조금 더 줄여 1줄 보장 */
+@media (max-width: 360px) {
+  .utility .wrap { gap: 6px; }
+  .util-date { font-size: 10.5px; letter-spacing: -0.04em; }
+  .util-weather { font-size: 10.5px; }
+  .util-weather .wx { gap: 3px; }
+  .util-weather .wx-ico { font-size: 10.5px; }
+  .search-toggle { width: 28px; height: 28px; }
+  .search-toggle svg { width: 15px; height: 15px; }
 }
 
 @media (max-width: 480px) {
