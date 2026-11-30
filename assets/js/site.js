@@ -399,6 +399,22 @@
   onScroll();
   toTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+  /* ---------- 고정 바 브랜드(로고·부산에코) 클릭 ----------
+     홈(index.html)에서는 새로고침 대신 카테고리·구·군을 '전체'로 되돌리고
+     맨 위 첫 화면으로 부드럽게 올린다. 서브페이지는 href="/" 로 그대로 이동한다. */
+  $("#gnbBrand[data-home-reset]")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    setCategory("all", false);
+    if (districtBar && districtGrid) {
+      currentDistrict = "전체";
+      $$(".chip", districtBar).forEach(c => c.classList.toggle("active", c.dataset.dist === "전체"));
+      renderDistrict("전체");
+    }
+    closeSearch();
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   /* ---------- 진입 파라미터 (검색·제보) ---------- */
   (function initFromUrl() {
     const q = qp.get("q");

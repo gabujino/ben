@@ -266,11 +266,22 @@ input, textarea, select { font: inherit; color: inherit; }
   100% { box-shadow: 0 0 0 0 rgba(193, 56, 44, 0); }
 }
 .live-chip b { color: var(--red); font-weight: 600; }
+/* 스크롤 고정 시 나타나는 좌측 브랜드(로고+부산에코).
+   바 높이(50px)를 그대로 차지하는 flex 로 두고 align-items:center 로 놓아
+   메뉴 항목(a.gnb-item) 글자와 같은 높이, 즉 바의 세로 정가운데에 오게 한다.
+   (line-height:1 로 두어 줄 상자 여백이 위아래로 치우치지 않게 한다) */
 .gnb-brand {
   display: none; align-items: center; gap: 8px;
-  font-family: var(--serif); font-weight: 700; font-size: 19px; color: var(--navy);
-  letter-spacing: -0.03em;
+  flex: none; height: 50px; padding: 0 6px 0 0;
+  font-family: var(--serif); font-weight: 700; font-size: 19px; line-height: 1;
+  color: var(--navy); letter-spacing: -0.03em; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+  transition: color .15s;
 }
+/* 원형 로고의 시각 중심을 옆 글자의 잉크 중심(메뉴 항목과 같은 높이)에 맞추는 1px 보정 */
+.gnb-brand img { display: block; width: 22px; height: 22px; transform: translateY(-1px); }
+.gnb-brand:hover { color: var(--teal); }
+.gnb-brand:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 3px; }
 .gnb-shell.stuck .gnb-brand { display: inline-flex; }
 .gnb-shell.stuck .gnb-right .live-chip { display: none; }
 .menu-btn { display: none; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--navy); }
