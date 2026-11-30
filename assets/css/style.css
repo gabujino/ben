@@ -1033,7 +1033,11 @@ body.share-open { overflow: hidden; }
   .brand-name { font-size: 40px; }
   .brand-mark { width: 42px; height: 42px; }
   .brand-sub { font-size: 9.5px; letter-spacing: .26em; }
-  .gnb { height: auto; justify-content: flex-start; }
+  /* 모바일: 상단 카테고리 바를 화면에 고정하지 않는다. 스크롤을 내리면 바가 위로
+     올라가 사라져 콘텐츠가 넓게 보인다. (PC의 sticky 고정 바·로고 동작은 그대로) */
+  .gnb-shell { position: static; top: auto; z-index: auto; }
+  .gnb-shell.stuck { box-shadow: none; }
+  .gnb { position: static; height: auto; justify-content: flex-start; }
   /* 모바일 카테고리: 좌우 스크롤을 없애고 모든 항목이 한눈에 보이게 줄바꿈 배치 */
   .gnb-list {
     display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: center;
