@@ -1256,7 +1256,8 @@ body.share-open { overflow: hidden; }
 .tile-facts .row { display: flex; gap: 6px; min-width: 0; }
 .tile-facts .k { flex: none; width: 28px; color: var(--muted-2); }
 .tile-facts .v {
-  color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-2); min-width: 0; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .tile-foot {
   margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line);
@@ -1378,9 +1379,6 @@ body.share-open { overflow: hidden; }
 }
 @media (max-width: 720px) {
   .prog-grid { grid-template-columns: 1fr; }
-  .tile-facts .v {
-    white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  }
   .list-head h1 { font-size: 22px; }
   .list-head .lead { font-size: 13px; }
   .ev-body { padding: 13px 14px 15px; }
