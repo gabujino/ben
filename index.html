@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothic.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-barun-gothic@0.3.0/NanumBarunGothicBold.woff2">
-<link rel="stylesheet" href="assets/css/style.css?v=20261130-5">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201-1">
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -91,6 +91,8 @@
       <li><a class="gnb-item" href="#" data-cat="환경·에코">환경·에코</a></li>
       <li><a class="gnb-item" href="#" data-cat="문화·관광">문화·관광</a></li>
       <li><a class="gnb-item" href="#" data-cat="오피니언">오피니언</a></li>
+      <li><a class="gnb-item feature" href="events.html">지역행사</a></li>
+      <li><a class="gnb-item feature" href="youth.html">청년정책</a></li>
     </ul>
     <div class="gnb-right">
       <span class="live-chip"><i class="live-dot"></i>실시간 <b>에코 브리프</b></span>
@@ -231,6 +233,26 @@
       <div class="district-grid" id="districtGrid"></div>
     </section>
 
+    <!-- 부산 지역 행사·축제 -->
+    <section class="section home-programs" aria-label="부산 지역 행사·축제">
+      <div class="section-head">
+        <h2><span class="sq"></span>🎪 부산 지역 행사·축제</h2>
+        <span class="desc">이번 주말과 연말, 부산에서 열리는 행사와 축제</span>
+        <a class="more" href="events.html">행사 전체보기 →</a>
+      </div>
+      <div class="prog-grid" id="eventGrid"></div>
+    </section>
+
+    <!-- 부산 청년정책·지원금 -->
+    <section class="section home-programs" aria-label="부산 청년정책·지원금">
+      <div class="section-head">
+        <h2><span class="sq"></span>🎓 부산 청년정책·지원금</h2>
+        <span class="desc">자산형성·주거·일자리·문화·교통, 신청 조건과 공식 안내</span>
+        <a class="more" href="youth.html">정책 전체보기 →</a>
+      </div>
+      <div class="prog-grid" id="policyGrid"></div>
+    </section>
+
     <!-- 최신 기사 + 오피니언 -->
     <section class="section home-latest" aria-label="최신 기사와 오피니언">
       <div class="split">
@@ -280,6 +302,13 @@
           <li><a href="#" data-cat="지역경제">지역경제</a></li>
           <li><a href="#" data-cat="해양·항만">해양·항만</a></li>
           <li><a href="#" data-cat="환경·에코">환경·에코</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>특집</h4>
+        <ul>
+          <li><a href="events.html">지역 행사·축제</a></li>
+          <li><a href="youth.html">청년정책·지원금</a></li>
         </ul>
       </div>
       <div class="f-col">
@@ -368,8 +397,8 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 7-7 7 7"/></svg>
 </button>
 
-<script src="assets/js/data.js?v=20261201-1"></script>
-<script src="assets/js/site.js?v=20261130-5"></script>
+<script src="assets/js/data.js?v=20261201-2"></script>
+<script src="assets/js/site.js?v=20261201-1"></script>
 <script src="assets/js/weather.js?v=20261130-1"></script>
 </body>
 </html>

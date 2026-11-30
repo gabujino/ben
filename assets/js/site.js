@@ -214,6 +214,81 @@
       </a>`).join("");
   }
 
+  /* ---------- 지역행사 · 청년정책 (홈) ---------- */
+  const md = (d) => d.slice(5, 7) + "." + d.slice(8, 10);
+  const dayDiff = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+  function eventStatus(e) {
+    const t = kstIso();
+    if (t < e.start) {
+      const d = dayDiff(t, e.start);
+      return { cls: "soon", text: d <= 1 ? "내일 개막" : "개막 D-" + d };
+    }
+    if (t > e.end) return { cls: "closed", text: "종료" };
+    const d = dayDiff(t, e.end);
+    return { cls: "on", text: d === 0 ? "오늘까지" : "진행 중 · " + d + "일 남음" };
+  }
+  function policyBadge(status) {
+    const s = String(status || "");
+    if (/마감|종료/.test(s)) return { cls: "closed", text: s };
+    if (/상시|진행|접수 중/.test(s)) return { cls: "on", text: s };
+    return { cls: "soon", text: s };
+  }
+  function eventTile(e) {
+    const st = eventStatus(e);
+    const art = e.article && getArticle(e.article);
+    return `
+      <article class="tile">
+        <div class="tile-top">
+          <span class="when">${md(e.start)} – ${md(e.end)}</span>
+          <span class="badge ${st.cls}"><i class="bdot"></i>${esc(st.text)}</span>
+        </div>
+        <div class="tile-body">
+          <span class="tile-cat">${esc(e.tag)}</span>
+          <h3><a href="events.html#ev-${esc(e.id)}">${esc(e.title)}</a></h3>
+          <div class="tile-facts">
+            <div class="row"><span class="k">장소</span><span class="v">${esc(e.place)}</span></div>
+            <div class="row"><span class="k">관람</span><span class="v">${esc(e.use)}</span></div>
+          </div>
+          <div class="tile-foot">
+            <a class="go" href="events.html#ev-${esc(e.id)}">일정·안내 →</a>
+            ${art ? `<a class="art" href="${url(art.id)}">관련 기사</a>` : `<span class="art">${esc(e.host.split(" ")[0])}</span>`}
+          </div>
+        </div>
+      </article>`;
+  }
+  function policyTile(p) {
+    const b = policyBadge(p.status);
+    return `
+      <article class="tile top-light">
+        <div class="tile-top">
+          <span class="when">${esc(p.cat)}</span>
+          <span class="badge ${b.cls}">${esc(b.text)}</span>
+        </div>
+        <div class="tile-body">
+          <span class="tile-cat">청년정책</span>
+          <h3><a href="youth.html#pol-${esc(p.id)}">${esc(p.title)}</a></h3>
+          <div class="tile-facts">
+            <div class="row"><span class="k">대상</span><span class="v">${esc(p.target)}</span></div>
+            <div class="row"><span class="k">혜택</span><span class="v">${esc(p.benefit)}</span></div>
+          </div>
+          <div class="tile-foot">
+            <a class="go" href="youth.html#pol-${esc(p.id)}">신청 조건 →</a>
+            <span class="art">${esc(p.apply.split(" ")[0])}</span>
+          </div>
+        </div>
+      </article>`;
+  }
+  const eventGrid = $("#eventGrid");
+  if (eventGrid && typeof EVENTS !== "undefined") {
+    eventGrid.innerHTML = EVENTS.slice(0, 4).map(eventTile).join("");
+  }
+  const policyGrid = $("#policyGrid");
+  if (policyGrid && typeof POLICIES !== "undefined") {
+    const picks = ["busan-youth-jeonse-loan", "youth-culture-art-pass", "busan-youth-double-savings", "busan-youth-monthly-rent"];
+    const list = picks.map(id => POLICIES.find(p => p.id === id)).filter(Boolean);
+    policyGrid.innerHTML = (list.length ? list : POLICIES.slice(0, 4)).map(policyTile).join("");
+  }
+
   /* ---------- 카테고리 필터 ---------- */
   const gnbList = $("#gnbList");
   const catGrid = $("#catGrid");
