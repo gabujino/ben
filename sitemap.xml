@@ -31,6 +31,12 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://busaneco.co.kr/articles/busan-daily-briefing-1201.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://busaneco.co.kr/articles/gwangalli-drone-show-december.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
