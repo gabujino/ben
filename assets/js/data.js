@@ -2437,7 +2437,8 @@ const POLICIES = [
     org: "부산시·국토교통부",
     contact: "동백전 고객센터 1577-1432",
     note: "출퇴근 시차 시간대(5:30~6:30, 9~10시, 16~17시, 19~20시)에는 환급률이 30%포인트 올라가며 2026년 12월 이용분까지 적용된다. 2027년 확대안은 국회 심의 중이라 확정되지 않았다.",
-    link: { label: "부산이즈굿 동백전", url: "https://www.busandong100.kr/" }
+    link: { label: "부산이즈굿 동백전", url: "https://www.busandong100.kr/" },
+    article: "dongbaek-pass-2027"
   },
   {
     id: "busan-youth-challenge",

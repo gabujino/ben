@@ -273,7 +273,9 @@
           </div>
           <div class="tile-foot">
             <a class="go" href="youth.html#pol-${esc(p.id)}">신청 조건 →</a>
-            <span class="art">${esc(p.apply.split(" ")[0])}</span>
+            ${(p.article && getArticle(p.article))
+              ? `<a class="art" href="${url(p.article)}">관련 기사</a>`
+              : `<span class="art">${esc(p.apply.split(" ")[0])}</span>`}
           </div>
         </div>
       </article>`;
