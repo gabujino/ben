@@ -305,7 +305,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .ticker-viewport { flex: 1; overflow: hidden; position: relative; height: 100%; }
 .ticker-track {
   display: flex; align-items: center; gap: 0; height: 100%;
-  width: max-content; animation: marquee 34s linear infinite;
+  width: max-content; animation: marquee 75s linear infinite;
 }
 .ticker:hover .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
 .ticker-track > a {
