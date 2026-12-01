@@ -1191,6 +1191,16 @@ body.share-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
+  /* 속보 티커 예외 (2026-12-01): 속보는 읽으라고 있는 정보라
+     Windows '애니메이션 효과 끄기'처럼 prefers-reduced-motion: reduce 가 켜진 PC에서도
+     계속 흐르게 둔다. 위 보편 규칙(!important, 명시도 0)보다 높은 명시도로 75초 속도를 되돌린다.
+     animation-play-state 는 건드리지 않아 마우스 올림 일시정지(.ticker:hover)는 그대로 동작한다. */
+  .ticker .ticker-track {
+    animation-name: marquee !important;
+    animation-duration: 75s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 @media print {
