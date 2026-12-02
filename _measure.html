@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>measure</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  #stage { zoom: 2; }
+  #shot { display: block; border: 0; background: #fff; }
+  #frame { position: absolute; left: -9999px; top: 0; border: 0; }
+  #out { font: 12px/1.45 monospace; white-space: pre-wrap; padding: 10px; }
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="shot"></iframe></div>
+<iframe id="frame"></iframe>
+<pre id="out">loading</pre>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var W = parseInt(p.get('w') || '390', 10);
+  var H = parseInt(p.get('h') || '844', 10);
+  var mode = p.get('mode') || 'measure';
+  var shot = document.getElementById('shot');
+  var f = document.getElementById('frame');
+  var out = document.getElementById('out');
+  shot.width = W; shot.height = H;
+  f.width = W; f.height = H;
+  if (mode === 'shot') {
+    f.style.display = 'none'; out.style.display = 'none';
+    shot.src = '/index.html?' + Date.now();
+    return;
+  }
+  function report(o) { out.textContent = JSON.stringify(o, null, 1); }
+
+  function measure(win) {
+    var d = win.document, q = function (s) { return d.querySelector(s); };
+    var g = q('#gnbShell'), list = q('#gnbList'), hero = q('.hero'), main = q('#main');
+    var lis = Array.prototype.slice.call(d.querySelectorAll('#gnbList > li'));
+    var items = lis.map(function (li) {
+      var a = li.querySelector('a'), ra = a.getBoundingClientRect();
+      return { t: li.textContent.trim(), x: Math.round(ra.x), y: Math.round(ra.y), w: Math.round(ra.width), h: Math.round(ra.height) };
+    });
+    var rows = {}; items.forEach(function (i) { rows[i.y] = 1; });
+    var gr = g.getBoundingClientRect();
+    var heights = []; items.forEach(function (i) { if (heights.indexOf(i.h) < 0) heights.push(i.h); });
+    return {
+      width: win.innerWidth,
+      docScrollW: d.documentElement.scrollWidth,
+      bodyScrollW: d.body.scrollWidth,
+      overflowX: Math.max(0, d.documentElement.scrollWidth - win.innerWidth),
+      gnbH: Math.round(gr.height),
+      gnbTop: Math.round(gr.top + win.scrollY),
+      rows: Object.keys(rows).length,
+      itemHeights: heights,
+      firstItemX: items.length ? items[0].x : null,
+      lastItemRight: items.length ? items[items.length - 1].x + items[items.length - 1].w : null,
+      listScrollW: Math.round(list.scrollWidth),
+      listClientW: Math.round(list.clientWidth),
+      listScrollable: list.scrollWidth > list.clientWidth + 1,
+      scrollbarWidth: win.getComputedStyle(list).scrollbarWidth,
+      heroTop: hero ? Math.round(hero.getBoundingClientRect().top + win.scrollY) : null,
+      mainTop: main ? Math.round(main.getBoundingClientRect().top + win.scrollY) : null,
+      docHeight: Math.round(d.documentElement.scrollHeight),
+      items: items
+    };
+  }
+
+  function tryScroll(win) {
+    var list = win.document.querySelector('#gnbList');
+    try { list.scrollLeft = 99999; var s = Math.round(list.scrollLeft); list.scrollLeft = 0; return s; }
+    catch (e) { return 'err:' + e.message; }
+  }
+
+  function tabTest(win) {
+    var d = win.document, list = d.querySelector('#gnbList');
+    var tabs = d.querySelectorAll('.gnb-item');
+    var t = d.querySelector('.gnb-item[data-cat="청년정책"]') || tabs[tabs.length - 1];
+    var before = Math.round(list.scrollLeft);
+    try { t.click(); } catch (e) { return { err: e.message }; }
+    var r = t.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    var cs = win.getComputedStyle(t, '::after');
+    var range = d.createRange(); range.selectNodeContents(t);
+    var textW = Math.round(range.getBoundingClientRect().width);
+    return {
+      tab: t.textContent.trim(),
+      active: t.classList.contains('active'),
+      scrollBefore: before,
+      scrollAfter: Math.round(list.scrollLeft),
+      tabInsideList: Math.round(r.left - lr.left),
+      underline: { left: cs.left, right: cs.right, bottom: cs.bottom, height: cs.height, color: cs.backgroundColor },
+      tabW: Math.round(r.width), textW: textW
+    };
+  }
+
+  function syntaxCheck() {
+    return Promise.all(['assets/js/site.js', 'assets/js/article.js'].map(function (src) {
+      return fetch('/' + src + '?' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+        try { new Function(t); return src + ': ok (' + t.length + ' bytes)'; }
+        catch (e) { return src + ': SYNTAX ERROR ' + e.message; }
+      }).catch(function (e) { return src + ': fetch error ' + e.message; });
+    }));
+  }
+
+  Promise.all([
+    fetch('/index.html?' + Date.now()).then(function (r) { return r.text(); }),
+    syntaxCheck()
+  ]).then(function (both) {
+    var html = both[0], syn = both[1];
+    var inject = '<base href="https://busaneco.co.kr/">' +
+      '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String((e&&e.message)||e))});<\/script>';
+    f.srcdoc = html.replace('<head>', '<head>' + inject);
+    f.addEventListener('load', function () {
+      setTimeout(function () {
+        try {
+          var win = f.contentWindow;
+          var res = measure(win);
+          res.syntax = syn;
+          res.errors = (win.__errs || []).slice(0, 12);
+          res.scrollToMax = tryScroll(win);
+          if (W <= 900) { res.tabTest = tabTest(win); res.afterTest = measure(win); }
+          report(res);
+          document.title = 'R-w' + W + '-gnb' + res.gnbH + '-rows' + res.rows + '-ovf' + res.overflowX + '-hero' + res.heroTop + '-err' + res.errors.length;
+        } catch (e) { report({ fatal: String((e && e.stack) || e) }); }
+      }, 2000);
+    }, { once: true });
+  }).catch(function (e) { report({ fetchErr: String(e) }); });
+})();
+</script>
+</body>
+</html>
