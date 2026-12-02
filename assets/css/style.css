@@ -1014,22 +1014,23 @@ body.share-open { overflow: hidden; }
     overflow-x: auto; overflow-y: hidden;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 0 var(--gutter);
-    scroll-padding-inline: var(--gutter);
+    /* 왼쪽 여백 = 본문 여백 - 탭의 왼쪽 패딩 → 첫 탭 글자가 본문과 같은 세로선에서 시작하고,
+       오른쪽은 끝까지 밀었을 때 마지막 탭 글자 뒤에 본문 여백만큼 숨이 남는다 */
+    padding: 0 calc(var(--gutter) - 13px);
     scrollbar-width: none; -ms-overflow-style: none;
   }
   /* 브라우저별 스크롤바 숨김(Chrome·Safari·Edge) */
   .gnb-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .gnb-list > li { display: flex; flex: 0 0 auto; }
-  .gnb-item {
+  /* li 안에서 a 가 첫 자식이라 '.gnb-item:first-child' 가 모든 탭에 걸린다.
+     탭 모양은 '.gnb-list .gnb-item' 으로 잡아 기본(PC) 규칙보다 확실히 우선시킨다. */
+  .gnb-list .gnb-item {
     flex: 0 0 auto; justify-content: center; height: 44px;
-    padding: 0 15px; font-size: 14px; letter-spacing: -0.03em; white-space: nowrap;
+    padding: 0 13px; font-size: 14px; letter-spacing: -0.03em; white-space: nowrap;
   }
   /* 밑줄은 탭 글자 폭에 맞춘다. 가로 스크롤 컨테이너 안에서는 아래로 넘치는 ::after 가
      잘리므로 bottom:0 으로 바(44px) 안쪽 맨 아래에 붙인다. */
-  .gnb-item::after { left: 15px; right: 15px; width: auto; margin-left: 0; bottom: 0; height: 3px; }
-  .gnb-item:first-child { padding-left: 0; }
-  .gnb-item:first-child::after { left: 0; }
+  .gnb-list .gnb-item::after { left: 13px; right: 13px; width: auto; margin-left: 0; bottom: 0; height: 3px; }
   .gnb-brand, .gnb-right, .menu-btn { display: none; }
   /* 스크롤 후 고정 상태에서도 사이트 이름을 다시 띄우지 않는다 (네비 폭을 잠식해 글자가 잘리던 원인) */
   .gnb-shell.stuck .gnb-brand { display: none; }
@@ -1149,10 +1150,9 @@ body.share-open { overflow: hidden; }
 @media (max-width: 600px) {
   /* 좁은 폰: 가로 스크롤 탭은 1줄 그대로 두고, 탭 간격과 글자만 줄여
      한 화면에 더 많은 탭이 보이게 한다 (터치 높이 44px 는 유지) */
-  .gnb-item { padding: 0 12px; font-size: 13.5px; height: 44px; }
-  .gnb-item::after { left: 12px; right: 12px; }
-  .gnb-item:first-child { padding-left: 0; }
-  .gnb-item:first-child::after { left: 0; }
+  .gnb-list { padding: 0 calc(var(--gutter) - 12px); }
+  .gnb-list .gnb-item { padding: 0 12px; font-size: 13.5px; height: 44px; }
+  .gnb-list .gnb-item::after { left: 12px; right: 12px; }
 }
 
 /* 모바일 검색 패널: 입력창이 자기 기본 폭(min-content)을 주장해
