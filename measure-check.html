@@ -6,7 +6,7 @@
 <title>measure</title>
 <style>
   html, body { margin: 0; background: #fff; }
-  #stage { zoom: 2; transform-origin: 0 0; }
+  #stage { transform-origin: 0 0; }
   #shot { display: block; border: 0; background: #fff; }
   #frame { border: 0; }
   #out { font: 12px/1.45 monospace; white-space: pre-wrap; padding: 10px; }
@@ -19,20 +19,19 @@
 <script>
 (function () {
   var p = new URLSearchParams(location.search);
-  var W = parseInt(p.get('w') || '390', 10);
   var H = parseInt(p.get('h') || '844', 10);
   var mode = p.get('mode') || 'measure';
-  var Z = parseFloat(p.get('zoom') || '2');
+  var Z = parseFloat(p.get('zoom') || '1');
   var shot = document.getElementById('shot');
   var f = document.getElementById('frame');
   var out = document.getElementById('out');
-  shot.width = W; shot.height = H;
-  f.width = W; f.height = H;
+  var widths = (p.get('ws') || p.get('w') || '390').split(',').map(function (v) { return parseInt(v, 10); });
+  var target = mode === 'shot' ? shot : f;
+  target.width = widths[0]; target.height = H;
   document.getElementById('stage').style.zoom = Z;
   if (mode === 'shot') { f.style.display = 'none'; out.style.display = 'none'; }
   else { document.getElementById('stage').style.display = 'none'; }
-
-  function report(o) { out.textContent = JSON.stringify(o, null, 1); }
+  function report(o) { out.textContent = JSON.stringify(o); }
 
   function measure(win) {
     var d = win.document, q = function (s) { return d.querySelector(s); };
@@ -49,14 +48,11 @@
     return {
       layoutW: d.documentElement.clientWidth,
       docScrollW: d.documentElement.scrollWidth,
-      bodyScrollW: d.body.scrollWidth,
       overflowX: Math.max(0, d.documentElement.scrollWidth - d.documentElement.clientWidth),
       gnbH: Math.round(gr.height),
-      gnbTop: Math.round(gr.top + win.scrollY),
       rows: Object.keys(rows).length,
       itemHeights: heights,
-      firstItemX: items.length ? items[0].x : null,
-      lastItemRight: items.length ? items[items.length - 1].x + items[items.length - 1].w : null,
+      tabBoxes: items.map(function (i) { return i.t + '@' + i.x + '+' + i.w; }).join(' '),
       listScrollW: Math.round(list.scrollWidth),
       listClientW: Math.round(list.clientWidth),
       listScrollable: list.scrollWidth > list.clientWidth + 1,
@@ -65,8 +61,7 @@
       rightVisible: right ? win.getComputedStyle(right).display !== 'none' : null,
       heroTop: hero ? Math.round(hero.getBoundingClientRect().top + win.scrollY) : null,
       mainTop: main ? Math.round(main.getBoundingClientRect().top + win.scrollY) : null,
-      docHeight: Math.round(d.documentElement.scrollHeight),
-      items: items
+      docHeight: Math.round(d.documentElement.scrollHeight)
     };
   }
 
@@ -89,17 +84,15 @@
         var range = d.createRange(); range.selectNodeContents(t);
         var textW = Math.round(range.getBoundingClientRect().width);
         var res = {
-          tab: t.textContent.trim(),
           active: t.classList.contains('active'),
-          scrollBefore: before,
-          scrollAfter: Math.round(list.scrollLeft),
-          tabLeftInList: Math.round(r.left - lr.left),
-          tabRightInList: Math.round(r.right - lr.left),
+          scrollBefore: before, scrollAfter: Math.round(list.scrollLeft),
+          tabLeftInList: Math.round(r.left - lr.left), tabRightInList: Math.round(r.right - lr.left),
           tabFullyVisible: (r.left >= lr.left - 1) && (r.right <= lr.right + 1),
-          underline: { left: cs.left, right: cs.right, bottom: cs.bottom, height: cs.height, color: cs.backgroundColor },
+          underline: cs.left + '/' + cs.right + '/' + cs.bottom + '/' + cs.height + ' ' + cs.backgroundColor,
           tabW: Math.round(r.width), textW: textW
         };
         list.scrollLeft = 0;
+        d.body.classList.remove('cat-view');
         done(res);
       }, 900);
     });
@@ -108,7 +101,7 @@
   function syntaxCheck() {
     return Promise.all(['assets/js/site.js', 'assets/js/article.js'].map(function (src) {
       return fetch('/' + src + '?' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
-        try { new Function(t); return src + ': ok (' + t.length + ' bytes)'; }
+        try { new Function(t); return src + ': ok'; }
         catch (e) { return src + ': SYNTAX ERROR ' + e.message; }
       }).catch(function (e) { return src + ': fetch error ' + e.message; });
     }));
@@ -122,27 +115,25 @@
     var inject = '<base href="https://busaneco.co.kr/">' +
       '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}</style>' +
       '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String((e&&e.message)||e))});<\/script>';
-    var doc = html.replace('<head>', '<head>' + inject);
-    var target = mode === 'shot' ? shot : f;
-    target.srcdoc = doc;
+    target.srcdoc = html.replace('<head>', '<head>' + inject);
     target.addEventListener('load', function () {
-      setTimeout(function () {
-        try {
+      var i = 0, results = [];
+      function step() {
+        if (i >= widths.length) { report({ widths: results, syntax: syn }); document.title = 'DONE-' + widths.join('_'); return; }
+        var w = widths[i++];
+        target.width = w;
+        setTimeout(function () {
           var win = target.contentWindow;
-          if (mode === 'shot') { document.title = 'SHOT-ready-' + W; return; }
-          var res = measure(win);
-          res.syntax = syn;
-          res.errors = (win.__errs || []).slice(0, 12);
-          res.scrollToMax = tryScroll(win);
-          function finish() {
-            report(res);
-            document.title = 'R-w' + W + '-gnb' + res.gnbH + '-rows' + res.rows + '-ovf' + res.overflowX + '-hero' + res.heroTop + '-err' + res.errors.length;
-          }
-          if (W <= 900) {
-            tabTest(win).then(function (tt) { res.tabTest = tt; res.afterTest = measure(win); finish(); });
-          } else { finish(); }
-        } catch (e) { report({ fatal: String((e && e.stack) || e) }); }
-      }, 2000);
+          var r = measure(win);
+          r.errors = (win.__errs || []).length;
+          r.scrollToMax = tryScroll(win);
+          if (mode === 'shot') { document.title = 'SHOT-' + w; return; }
+          if (w <= 900) {
+            tabTest(win).then(function (tt) { r.tabTest = tt; results.push(r); step(); });
+          } else { results.push(r); step(); }
+        }, 350);
+      }
+      setTimeout(step, 1200);
     }, { once: true });
   }).catch(function (e) { report({ fetchErr: String(e) }); });
 })();
