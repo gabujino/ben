@@ -77,27 +77,32 @@
   }
 
   function tabTest(win) {
-    var d = win.document, list = d.querySelector('#gnbList');
-    var t = d.querySelector('.gnb-item[data-cat="환경·에코"]');
-    if (!t) return { skipped: true };
-    var before = Math.round(list.scrollLeft);
-    try { t.click(); } catch (e) { return { err: e.message }; }
-    var r = t.getBoundingClientRect(), lr = list.getBoundingClientRect();
-    var cs = win.getComputedStyle(t, '::after');
-    var range = d.createRange(); range.selectNodeContents(t);
-    var textW = Math.round(range.getBoundingClientRect().width);
-    var res = {
-      tab: t.textContent.trim(),
-      active: t.classList.contains('active'),
-      scrollBefore: before,
-      scrollAfter: Math.round(list.scrollLeft),
-      tabLeftInList: Math.round(r.left - lr.left),
-      tabRightInList: Math.round(r.right - lr.left),
-      underline: { left: cs.left, right: cs.right, bottom: cs.bottom, height: cs.height, color: cs.backgroundColor },
-      tabW: Math.round(r.width), textW: textW
-    };
-    list.scrollLeft = 0;
-    return res;
+    return new Promise(function (done) {
+      var d = win.document, list = d.querySelector('#gnbList');
+      var t = d.querySelector('.gnb-item[data-cat="환경·에코"]');
+      if (!t) { done({ skipped: true }); return; }
+      var before = Math.round(list.scrollLeft);
+      try { t.click(); } catch (e) { done({ err: e.message }); return; }
+      setTimeout(function () {
+        var r = t.getBoundingClientRect(), lr = list.getBoundingClientRect();
+        var cs = win.getComputedStyle(t, '::after');
+        var range = d.createRange(); range.selectNodeContents(t);
+        var textW = Math.round(range.getBoundingClientRect().width);
+        var res = {
+          tab: t.textContent.trim(),
+          active: t.classList.contains('active'),
+          scrollBefore: before,
+          scrollAfter: Math.round(list.scrollLeft),
+          tabLeftInList: Math.round(r.left - lr.left),
+          tabRightInList: Math.round(r.right - lr.left),
+          tabFullyVisible: (r.left >= lr.left - 1) && (r.right <= lr.right + 1),
+          underline: { left: cs.left, right: cs.right, bottom: cs.bottom, height: cs.height, color: cs.backgroundColor },
+          tabW: Math.round(r.width), textW: textW
+        };
+        list.scrollLeft = 0;
+        done(res);
+      }, 900);
+    });
   }
 
   function syntaxCheck() {
@@ -129,9 +134,13 @@
           res.syntax = syn;
           res.errors = (win.__errs || []).slice(0, 12);
           res.scrollToMax = tryScroll(win);
-          if (W <= 900) { res.tabTest = tabTest(win); res.afterTest = measure(win); }
-          report(res);
-          document.title = 'R-w' + W + '-gnb' + res.gnbH + '-rows' + res.rows + '-ovf' + res.overflowX + '-hero' + res.heroTop + '-err' + res.errors.length;
+          function finish() {
+            report(res);
+            document.title = 'R-w' + W + '-gnb' + res.gnbH + '-rows' + res.rows + '-ovf' + res.overflowX + '-hero' + res.heroTop + '-err' + res.errors.length;
+          }
+          if (W <= 900) {
+            tabTest(win).then(function (tt) { res.tabTest = tt; res.afterTest = measure(win); finish(); });
+          } else { finish(); }
         } catch (e) { report({ fatal: String((e && e.stack) || e) }); }
       }, 2000);
     }, { once: true });
