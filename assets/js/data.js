@@ -36,32 +36,6 @@ const CATEGORIES = [
 
 const DISTRICTS = ["전체", "강서구", "금정구", "기장군", "남구", "동구", "동래구", "부산진구", "북구", "사상구", "사하구", "서구", "수영구", "연제구", "영도구", "중구", "해운대구"];
 
-const TICKER = [
-  { text: "수영사적공원 만개의 캔들 콘서트 12월 5일 저녁 6시…촛불 만 개, 무료", id: "candle-concert-suyeong-2026" },
-  { text: "초미세먼지 기준 15→12㎍/㎥…2030년부터, 부산 목표도 다시", id: "pm25-standard-12-2030" },
-  { text: "부산 화명쉼터 12월 2일 개소…배달·대리기사 24시간 쉬어가는 곳", id: "hwangmyeong-rider-shelter" },
-  { text: "제3회 부산국제AI영화제 12월 3일 개막…영화의전당서 22편 무료 상영", id: "busan-ai-film-festival-3rd" },
-  { text: "글로벌 전자해도 기관 프리마, 첫 해외사무소 부산 유치…2028년 개소", id: "primar-busan-office" },
-  { text: "부산 에이즈 예방 주간…16개 구·군 보건소서 무료·익명 검사", id: "busan-aids-prevention-week-2026" },
-  { text: "부산 오늘 아침 9도·낮 19도…늦은 밤 9시부터 비, 5~10㎜", id: "busan-daily-briefing-1202" },
-  { text: "부산브릿지마라톤 12월 6일…광안대교 상층부 새벽 5시부터 전면 통제", id: "busan-bridge-marathon-traffic-2026" },
-  { text: "수영구 2027 노인일자리 4,018명 모집…12월 7일부터 접수", id: "suyeong-senior-jobs-2027-recruit" },
-  { text: "부산 지방세 체납관리단, 4개월간 41억원 징수…생계곤란 47명 복지 연결", id: "busan-tax-arrears-welfare" },
-  { text: "부산 두리발 9대 추가…12월 2일부터 운행, 총 241대", id: "duribal-9-vehicles-december" },
-  { text: "온천천 산책로 12월 2일부터 심야 통제…온천5호교 거더 설치", id: "oncheoncheon-walkway-night-closure" },
-  { text: "부산 어린이기자단 3기 300명 모집…12월 31일까지", id: "busan-kids-reporter-3rd" },
-  { text: "광안리 드론쇼 12월 매주 토요일…31일 드론 3,000대 카운트다운", id: "gwangalli-drone-show-december" },
-  { text: "부산 음주운전 특별단속 12월 1일부터…내년 1월 31일까지", id: "busan-drunk-driving-crackdown-2026winter" },
-  { text: "광복로 트리축제 12월 4일 개막…59일간 원도심 빛 축제", id: "gwangbokro-tree-festival-2026" },
-  { text: "부산항 신항 배후단지 스마트물류 전환…국비 50.9억, 설비비 70% 지원", id: "shinport-smartlogistics-support" },
-  { text: "대한항공 부산공장 2,151억 증설…무인기 생산라인 늘린다", id: "koreanair-busan-uav-plant" },
-  { text: "부산시·BNK금융 500억 '해양수도 벤처펀드'…부산기업에 900억 투자", id: "busan-marine-venture-fund-500" },
-  { text: "부산시 2027년 예산 19조3513억…시의회 심사 착수", id: "council-341-budget" },
-  { text: "부산항 3분기 677만TEU…분기 기준 역대 최대", id: "port-q3-record" },
-  { text: "을숙도 230만㎡ ‘1호 국가도시공원’ 도전…환경단체 반대", id: "nakdong-national-park" },
-  { text: "부산 외국인 관광객 393만…첫 500만 시대 눈앞", id: "foreign-tourists-5m" }
-];
-
 const ARTICLES = [
   /* ═══ 2026-12-02 수영구 알림마당 (2026 만개의 캔들 콘서트) ═══ */
   {

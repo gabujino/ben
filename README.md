@@ -80,7 +80,7 @@ python3 -m http.server 8000
 | `image` / `imageCaption` | 이미지 키(`assets/img/`의 파일 접두어)·사진 설명 |
 | `date` / `time` / `readTime` / `views` | 입력일·시각·읽기 시간·조회수 |
 | `author` / `authorRole` | 바이라인 (없으면 사이트 이름으로 표기) |
-| `isTop` / `isBreaking` / `inEcoFeature` | 1면 톱·속보 티커·에코 특집 노출 |
+| `isTop` / `isBreaking` / `inEcoFeature` | 1면 톱·1면 톱의 속보 표시·에코 특집 노출 |
 | `tags` / `comments` | 태그·기사 댓글 |
 | `body` | 본문 블록 배열 — `{type:"p"}` 문단, `{type:"h2"}` 소제목, `{type:"quote"}` 인용, `{type:"list", items:[…]}` 목록 |
 

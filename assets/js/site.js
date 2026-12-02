@@ -47,17 +47,6 @@
     heroDate.textContent = `${today} (${WEEK_EN[now.getUTCDay()]}) · ${latestText}`;
   }
 
-  /* ---------- 속보 티커 ---------- */
-  const track = $("#tickerTrack");
-  if (track) {
-    const items = TICKER.map(t =>
-      `<a href="${url(t.id)}">${esc(t.text)}</a>`
-    ).join("");
-    track.innerHTML = items + items; // 무한 루프용 복제
-    track.addEventListener("mouseenter", () => $("#ticker").classList.add("paused"));
-    track.addEventListener("mouseleave", () => $("#ticker").classList.remove("paused"));
-  }
-
   /* ---------- 1면 톱기사 ---------- */
   const top = ARTICLES.find(a => a.isTop) || ARTICLES[0];
   const heroMain = $("#heroMain");
