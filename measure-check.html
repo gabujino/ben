@@ -22,11 +22,13 @@
   var W = parseInt(p.get('w') || '390', 10);
   var H = parseInt(p.get('h') || '844', 10);
   var mode = p.get('mode') || 'measure';
+  var Z = parseFloat(p.get('zoom') || '2');
   var shot = document.getElementById('shot');
   var f = document.getElementById('frame');
   var out = document.getElementById('out');
   shot.width = W; shot.height = H;
   f.width = W; f.height = H;
+  document.getElementById('stage').style.zoom = Z;
   if (mode === 'shot') { f.style.display = 'none'; out.style.display = 'none'; }
   else { document.getElementById('stage').style.display = 'none'; }
 
