@@ -6,9 +6,9 @@
 <title>measure</title>
 <style>
   html, body { margin: 0; background: #fff; }
-  #stage { zoom: 2; }
+  #stage { zoom: 2; transform-origin: 0 0; }
   #shot { display: block; border: 0; background: #fff; }
-  #frame { position: absolute; left: -9999px; top: 0; border: 0; }
+  #frame { border: 0; }
   #out { font: 12px/1.45 monospace; white-space: pre-wrap; padding: 10px; }
 </style>
 </head>
@@ -27,16 +27,15 @@
   var out = document.getElementById('out');
   shot.width = W; shot.height = H;
   f.width = W; f.height = H;
-  if (mode === 'shot') {
-    f.style.display = 'none'; out.style.display = 'none';
-    shot.src = '/index.html?' + Date.now();
-    return;
-  }
+  if (mode === 'shot') { f.style.display = 'none'; out.style.display = 'none'; }
+  else { document.getElementById('stage').style.display = 'none'; }
+
   function report(o) { out.textContent = JSON.stringify(o, null, 1); }
 
   function measure(win) {
     var d = win.document, q = function (s) { return d.querySelector(s); };
     var g = q('#gnbShell'), list = q('#gnbList'), hero = q('.hero'), main = q('#main');
+    var brand = q('.gnb-brand'), right = q('.gnb-right');
     var lis = Array.prototype.slice.call(d.querySelectorAll('#gnbList > li'));
     var items = lis.map(function (li) {
       var a = li.querySelector('a'), ra = a.getBoundingClientRect();
@@ -46,10 +45,10 @@
     var gr = g.getBoundingClientRect();
     var heights = []; items.forEach(function (i) { if (heights.indexOf(i.h) < 0) heights.push(i.h); });
     return {
-      width: win.innerWidth,
+      layoutW: d.documentElement.clientWidth,
       docScrollW: d.documentElement.scrollWidth,
       bodyScrollW: d.body.scrollWidth,
-      overflowX: Math.max(0, d.documentElement.scrollWidth - win.innerWidth),
+      overflowX: Math.max(0, d.documentElement.scrollWidth - d.documentElement.clientWidth),
       gnbH: Math.round(gr.height),
       gnbTop: Math.round(gr.top + win.scrollY),
       rows: Object.keys(rows).length,
@@ -60,6 +59,8 @@
       listClientW: Math.round(list.clientWidth),
       listScrollable: list.scrollWidth > list.clientWidth + 1,
       scrollbarWidth: win.getComputedStyle(list).scrollbarWidth,
+      brandVisible: brand ? win.getComputedStyle(brand).display !== 'none' : null,
+      rightVisible: right ? win.getComputedStyle(right).display !== 'none' : null,
       heroTop: hero ? Math.round(hero.getBoundingClientRect().top + win.scrollY) : null,
       mainTop: main ? Math.round(main.getBoundingClientRect().top + win.scrollY) : null,
       docHeight: Math.round(d.documentElement.scrollHeight),
@@ -75,23 +76,26 @@
 
   function tabTest(win) {
     var d = win.document, list = d.querySelector('#gnbList');
-    var tabs = d.querySelectorAll('.gnb-item');
-    var t = d.querySelector('.gnb-item[data-cat="청년정책"]') || tabs[tabs.length - 1];
+    var t = d.querySelector('.gnb-item[data-cat="환경·에코"]');
+    if (!t) return { skipped: true };
     var before = Math.round(list.scrollLeft);
     try { t.click(); } catch (e) { return { err: e.message }; }
     var r = t.getBoundingClientRect(), lr = list.getBoundingClientRect();
     var cs = win.getComputedStyle(t, '::after');
     var range = d.createRange(); range.selectNodeContents(t);
     var textW = Math.round(range.getBoundingClientRect().width);
-    return {
+    var res = {
       tab: t.textContent.trim(),
       active: t.classList.contains('active'),
       scrollBefore: before,
       scrollAfter: Math.round(list.scrollLeft),
-      tabInsideList: Math.round(r.left - lr.left),
+      tabLeftInList: Math.round(r.left - lr.left),
+      tabRightInList: Math.round(r.right - lr.left),
       underline: { left: cs.left, right: cs.right, bottom: cs.bottom, height: cs.height, color: cs.backgroundColor },
       tabW: Math.round(r.width), textW: textW
     };
+    list.scrollLeft = 0;
+    return res;
   }
 
   function syntaxCheck() {
@@ -109,12 +113,16 @@
   ]).then(function (both) {
     var html = both[0], syn = both[1];
     var inject = '<base href="https://busaneco.co.kr/">' +
+      '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}</style>' +
       '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String((e&&e.message)||e))});<\/script>';
-    f.srcdoc = html.replace('<head>', '<head>' + inject);
-    f.addEventListener('load', function () {
+    var doc = html.replace('<head>', '<head>' + inject);
+    var target = mode === 'shot' ? shot : f;
+    target.srcdoc = doc;
+    target.addEventListener('load', function () {
       setTimeout(function () {
         try {
-          var win = f.contentWindow;
+          var win = target.contentWindow;
+          if (mode === 'shot') { document.title = 'SHOT-ready-' + W; return; }
           var res = measure(win);
           res.syntax = syn;
           res.errors = (win.__errs || []).slice(0, 12);
