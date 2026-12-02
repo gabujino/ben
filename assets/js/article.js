@@ -10,6 +10,13 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
+  /* 모바일 1줄 가로 스크롤 탭: 현재 기사의 카테고리 탭이 보이도록 가운데로 옮긴다 (2026-12-02) */
+  function centerTab(el) {
+    const list = $(".gnb-list");
+    if (!el || !list || list.scrollWidth <= list.clientWidth + 2) return;
+    const r = el.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    list.scrollLeft = (list.scrollLeft + r.left - lr.left) - (lr.width - r.width) / 2;
+  }
 
   // articles/ 폴더 안에서는 같은 폴더의 기사끼리, 루트 문서에서는 articles/ 아래로 링크한다.
   const IN_ARTICLES = /\/articles\/[^/]+\.html$/.test(location.pathname);
@@ -66,6 +73,7 @@
     crumbCat.textContent = article.category;
     crumbCat.href = `index.html?cat=${encodeURIComponent(article.category)}`;
     $$(".gnb-item").forEach(a => a.classList.toggle("active", a.dataset.cat === article.category));
+    centerTab($$(".gnb-item").find(a => a.dataset.cat === article.category));
   }
 
   if (!STATIC) $("#articleHead").innerHTML = `

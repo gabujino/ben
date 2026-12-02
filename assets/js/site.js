@@ -10,6 +10,13 @@
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
   const url = (id) => `articles/${encodeURIComponent(id)}.html`;
+  /* 모바일 1줄 가로 스크롤 탭: 선택한 탭이 목록 밖에 있으면 가운데로 부드럽게 옮긴다 (2026-12-02) */
+  function centerTab(el) {
+    const list = $(".gnb-list");
+    if (!el || !list || list.scrollWidth <= list.clientWidth + 2) return;
+    const r = el.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    list.scrollBy({ left: (r.left - lr.left) - (lr.width - r.width) / 2, behavior: "smooth" });
+  }
   const dateKo = (d) => {
     const [y, m, dd] = d.split("-");
     return `${y}.${m}.${dd}`;
@@ -300,11 +307,14 @@
 
   function setCategory(cat, scroll = true) {
     activeCat = cat;
+    let activeEl = null;
     $$(".gnb-item").forEach(a => {
       const on = a.dataset.cat === cat;
       a.classList.toggle("active", on);
-      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      if (on) { a.setAttribute("aria-current", "true"); activeEl = a; }
+      else a.removeAttribute("aria-current");
     });
+    centerTab(activeEl);
     if (cat === "all") {
       document.body.classList.remove("cat-view");
     } else {
