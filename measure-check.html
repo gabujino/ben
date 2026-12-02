@@ -113,8 +113,9 @@
   ]).then(function (both) {
     var html = both[0], syn = both[1];
     var inject = '<base href="https://busaneco.co.kr/">' +
+      (p.get('block') === '1' ? '<meta http-equiv="Content-Security-Policy" content="script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'">' : '') +
       '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none;width:0;height:0}</style>' +
-      '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String((e&&e.message)||e))});<\/script>';
+      '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String((e&&e.message)||e)+" | "+(e&&e.filename)+":"+(e&&e.lineno))});<\/script>';
     target.srcdoc = html.replace('<head>', '<head>' + inject);
     target.addEventListener('load', function () {
       var i = 0, results = [];
@@ -125,7 +126,7 @@
         setTimeout(function () {
           var win = target.contentWindow;
           var r = measure(win);
-          r.errors = (win.__errs || []).length;
+          r.errors = (win.__errs || []).slice(0, 6);
           r.scrollToMax = tryScroll(win);
           if (mode === 'shot') { document.title = 'SHOT-' + w; return; }
           if (w <= 900) {
