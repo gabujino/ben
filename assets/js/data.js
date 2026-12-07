@@ -3129,7 +3129,7 @@ const ARTICLES = [
     ],
     "isTop": false,
     "isBreaking": false,
-    "inEcoFeature": false,
+    "inEcoFeature": true,
     "body": [
       {
         "type": "p",
@@ -6494,7 +6494,7 @@ const ARTICLES = [
     ],
     "isTop": false,
     "isBreaking": false,
-    "inEcoFeature": false,
+    "inEcoFeature": true,
     "body": [
       {
         "type": "p",
@@ -6596,7 +6596,7 @@ const ARTICLES = [
     ],
     "isTop": false,
     "isBreaking": false,
-    "inEcoFeature": false,
+    "inEcoFeature": true,
     "body": [
       {
         "type": "p",
@@ -6650,7 +6650,7 @@ const ARTICLES = [
     ],
     "isTop": false,
     "isBreaking": false,
-    "inEcoFeature": false,
+    "inEcoFeature": true,
     "body": [
       {
         "type": "p",
