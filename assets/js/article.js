@@ -269,9 +269,9 @@
   const savedKey = `eco-comments:${article.id}`;
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem(savedKey) || "[]"); } catch (_) { saved = []; }
-  const comments = saved.concat(
-    (article.comments || []).map(c => ({ name: c.name, text: c.text, when: c.when || "방금 전" }))
-  );
+  // 독자 의견은 이 브라우저에 저장된 것만 보여준다. 기사 데이터에 미리 넣어 둔
+  // 의견을 실제 독자가 쓴 것처럼 섞지 않는다.
+  const comments = saved.slice();
   const cList = $("#comments");
   const cCount = $("#commentCount");
   $("#commentForm").addEventListener("submit", (e) => {
