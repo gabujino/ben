@@ -96,6 +96,7 @@
 
 .mk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .mk-grid-domestic .mk-card-lead { grid-column: span 2; }
+.mk-grid-abroad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 /* ---------- 2. 지수 카드 ---------- */
 .mk-card {
@@ -307,8 +308,10 @@
   .mk-card-lead .mk-price { font-size: 27px; }
 }
 @media (max-width: 1020px) {
-  .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mk-grid-domestic .mk-card-lead { grid-column: span 2; }
+  .mk-grid,
+  .mk-grid-abroad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-grid-domestic .mk-card-lead,
+  .mk-grid-abroad .mk-card:last-child { grid-column: span 2; }
   .mk-chart-head { flex-direction: column; align-items: flex-start; gap: 8px; }
   .mk-chart-value { text-align: left; }
   .mk-stats > div { padding: 0 12px; }

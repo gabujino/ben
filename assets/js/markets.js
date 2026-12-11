@@ -106,8 +106,8 @@
       </div>
       <div class="mk-group">
         <div class="mk-group-head">
-          <h2><span class="sq"></span>해외 증시</h2>
-          <span class="desc">미국 3대 지수 · 일본 닛케이 225</span>
+          <h2><span class="sq"></span>해외 증시 · 금 시세</h2>
+          <span class="desc">미국 3대 지수 · 일본 닛케이 225 · 국제 금 시세</span>
           <span class="note">최근 3개월 추이</span>
         </div>
         <div class="mk-grid mk-grid-abroad">${grid(abroad)}</div>
@@ -150,7 +150,7 @@
     const stamp = q.live && q.liveKind !== "recent" && q.liveDate
       ? `${dateKo(q.liveDate)} (${weekday(q.liveDate)})`
       : `${dateKo(q.asOf)} (${weekday(q.asOf)})`;
-    $("#mkMarket").textContent = q.market === "국내" ? "국내 증시" : "해외 증시";
+    $("#mkMarket").textContent = q.symbol === "GC=F" ? "원자재 · 금 시세" : (q.market === "국내" ? "국내 증시" : "해외 증시");
     $("#mkName").textContent = q.name;
     $("#mkNameEn").textContent = q.nameEn;
     $("#mkPrice").innerHTML = `${fmtNum(q.price, q.decimals)}${q.unit ? `<small>${q.unit}</small>` : ""}`;
@@ -334,7 +334,8 @@
   // TradingView 스캐너 심볼 (Yahoo 심볼 → TradingView 심볼)
   const TV_SYMBOLS = {
     "^KS11": "KRX:KOSPI", "^KQ11": "KRX:KOSDAQ", "KRW=X": "FX_IDC:USDKRW",
-    "^GSPC": "SP:SPX", "^IXIC": "NASDAQ:IXIC", "^DJI": "DJ:DJI", "^N225": "TVC:NI225"
+    "^GSPC": "SP:SPX", "^NDX": "NASDAQ:NDX", "^DJI": "DJ:DJI", "^N225": "TVC:NI225",
+    "GC=F": "COMEX:GC1!"
   };
 
   const live = { proxyId: null, busy: false, at: 0, fresh: new Set(), source: "", timer: 0 };
