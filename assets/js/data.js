@@ -150,6 +150,24 @@ const ARTICLES = [
       },
       {
         "type": "h2",
+        "text": "새해맞이 음악회 출연진·입장 팔찌·부대행사 시간표"
+      },
+      {
+        "type": "p",
+        "text": "본공연에 앞서 KNN이 주최하고 수영구가 후원하는 ‘2027 카운트다운 부산’은 ‘GOOD VIBES, BUSAN!(좋은 기운이 모여, 새해를 밝히다)’을 주제로 열린다. 관람석은 오후 7시부터 입장 팔찌 착용 후 선착순으로 입장할 수 있으며, 새해맞이 음악회에는 김조한·케이시·아지(Azzy)·앳하트(AtHeart) 4팀이 무대에 오른다."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "19:00 — 관람석 입장 시작(입장 팔찌 착용자 선착순)",
+          "부대행사 — 소망 메시지월, SNS 포토존, 따뜻한 어묵 무료 나눔(선착순)",
+          "22:00 — 레크리에이션 및 사전 공모 시민 사연 프로그램(크루즈 승선권 등 경품 증정)",
+          "22:40 ~ 23:50 — 새해맞이 음악회(김조한, 케이시, 아지, 앳하트)",
+          "23:50 ~ 00:20 — 카운트다운 + 드론 3,000대·레이저쇼(유튜브 ‘수영구TV’·‘캐내네 뮤직’ 생중계)"
+        ]
+      },
+      {
+        "type": "h2",
         "text": "도로 통제·도시철도 연장 운행·와이파이 일시 중단"
       },
       {
@@ -174,7 +192,7 @@ const ARTICLES = [
       },
       {
         "type": "p",
-        "text": "출처: 연합뉴스(수영구 발표, https://www.yna.co.kr/view/AKR20261222093100051), 부산일보(https://www.busan.com/view/busan/view.php?code=2026122116321016368), 광안리 M 드론라이트쇼 공식 누리집(https://www.gwangallimdrone.co.kr/)"
+        "text": "출처: 연합뉴스(수영구 발표, https://www.yna.co.kr/view/AKR20261222093100051), 수영구청 보도자료(https://news.nate.com/view/20261222n31338), 중도일보(https://www.joongdo.co.kr/web/view.php?key=20261222010007970), 부산일보(https://www.busan.com/view/busan/view.php?code=2026122116321016368), 광안리 M 드론라이트쇼 공식 누리집(https://www.gwangallimdrone.co.kr/)"
       }
     ]
   },
