@@ -103,6 +103,71 @@ const ARTICLES = [
     ]
   },
   {
+    "id": "b-contents-festival-2027-guide",
+    "category": "문화·행사",
+    "kicker": "공모전·행사 가이드",
+    "district": "해운대구",
+    "title": "제2회 B-Contents Festival 경진대회 모집… 부울경 대학생 AI·게임·문화콘텐츠 무료 참가",
+    "subtitle": "접수 마감 2027년 1월 10일 18시 / 2~4인 팀 단위 / 참가비 전액 무료 / 팀별 멘토링 1월 18일 · 벡스코(BEXCO) 본선 2월 3일",
+    "author": "부산에코 편집부",
+    "date": "2026-12-30 02:35",
+    "image": "aifilm",
+    "imageCaption": "부산에코가 제작한 이미지. 대형 스크린이 있는 발표·상영 공간의 모습을 담았다. ⓒ부산에코",
+    "isTop": false,
+    "inEcoFeature": false,
+    "body": [
+      {
+        "type": "p",
+        "text": "부산시와 부산앵커센터가 주최하고 동서대학교 앵커사업단이 주관하는 「제2회 B-Contents Festival 경진대회」가 일정 변경과 함께 참가 팀을 모집한다. AI 영상, 게임, 문화 콘텐츠 분야에 관심 있는 동남권(부울경) 앵커사업 참여 대학 재학생이라면 참가비 없이 팀을 꾸려 도전할 수 있다."
+      },
+      {
+        "type": "h2",
+        "text": "참가 대상·공모 분야"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "참가 대상: 동남권(부울경) 앵커사업 참여 재학생(휴학생 제외), 2~4인 팀(최소 2명 이상).",
+          "AI 영상 콘텐츠: 애니·VFX·영화·미디어.",
+          "게임 콘텐츠: 게임기획 및 콘텐츠 개발.",
+          "문화 콘텐츠: 관광·서비스, 디자인, 웹툰 등."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "변경된 주요 일정·장소"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "접수 마감: 2027년 1월 10일(일) 오후 6시까지.",
+          "팀별 멘토링: 2027년 1월 18일(월) 14:00~18:00.",
+          "경진대회 본 행사: 2027년 2월 3일(수) 10:00~16:00 / 벡스코(BEXCO)."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "신청 방법·참가 비용"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "참가비: 무료(동서대학교 앵커사업단 전액 지원, 참여 대학별 분담금 없음).",
+          "신청 방법: 각 대학 공지에 첨부된 홍보포스터 내 QR코드(구글폼)에 접속해 분야별 신청서 및 자료 제출.",
+          "문의처: B-Contents Festival 운영 사무국(contact.bcontents@gmail.com)."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "출처"
+      },
+      {
+        "type": "p",
+        "text": "동의대학교 경찰행정학과 공지(https://pt.deu.ac.kr/police/sub02_01.do?article.offset=0&articleLimit=10&articleNo=514885&mode=view)"
+      }
+    ]
+  },
+  {
     "id": "southeast-shared-univ-2027-guide",
     "category": "청년·복지",
     "kicker": "교육·장학 가이드",
@@ -13901,6 +13966,25 @@ const ARTICLES = [
    ═══════════════════════════════════════════════════════════════════ */
 
 const EVENTS = [
+  {
+    "id": "b-contents-festival-2027-event",
+    "tag": "공모전·행사",
+    "title": "제2회 B-Contents Festival 경진대회 (AI 영상·게임·문화콘텐츠)",
+    "start": "2027-02-03",
+    "end": "2027-02-03",
+    "period": "본선 2027. 2. 3.(수) · 접수 마감 2027. 1. 10.(일) 18:00",
+    "time": "10:00~16:00 (팀별 멘토링 2027. 1. 18. 14:00~18:00)",
+    "place": "벡스코(BEXCO)",
+    "host": "동서대학교 앵커사업단 · 부산앵커센터 · 부산광역시",
+    "use": "무료 (동서대학교 앵커사업단 전액 지원)",
+    "summary": "동남권(부울경) 앵커사업 참여 대학 재학생(휴학생 제외) 2~4인 팀이 AI 영상·게임·문화 콘텐츠 분야로 참가하는 경진대회. 홍보포스터 내 QR코드(구글폼)로 접수한다.",
+    "points": [
+      "공모 분야: AI 영상(애니·VFX·영화·미디어) / 게임(기획·개발) / 문화(관광·서비스·디자인·웹툰 등)",
+      "참가 자격: 동남권(부울경) 앵커사업 참여 재학생 2~4인 팀(휴학생 제외)",
+      "문의: B-Contents Festival 운영 사무국 (contact.bcontents@gmail.com)"
+    ],
+    "url": "https://pt.deu.ac.kr/police/sub02_01.do?article.offset=0&articleLimit=10&articleNo=514885&mode=view"
+  },
   {
     "id": "musical-cats-busan-2027-event",
     "tag": "공연·뮤지컬",
