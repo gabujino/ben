@@ -24,7 +24,8 @@
   const timeAgo = (d, t) => {
     // 기준: 접속 시점(한국 시간). 날짜가 바뀌어도 'N일 전'이 자동으로 늘어난다.
     const base = new Date();
-    const at = new Date(`${d}T${t}:00+09:00`);
+    const at = new Date(`${d}T${t || "00:00"}:00+09:00`);
+    if (!d || Number.isNaN(at.getTime())) return "";
     const min = Math.max(0, Math.round((base - at) / 60000));
     if (min < 1) return "방금 전";
     if (min < 60) return `${min}분 전`;
