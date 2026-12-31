@@ -113,7 +113,8 @@
       case "quote":
         return `<blockquote class="ko">${esc(b.text)}${b.by ? `<cite>— ${esc(b.by)}</cite>` : ""}</blockquote>`;
       case "list":
-        return `<ul class="body-list">${b.items.map(i => `<li class="ko">${esc(i)}</li>`).join("")}</ul>`;
+      case "ul":
+        return `<ul class="body-list">${(b.items || []).map(i => `<li class="ko">${esc(i)}</li>`).join("")}</ul>`;
       case "figure":
         return `<figure class="figure"><img src="${img}${b.image}-wide.jpg" alt="${esc(b.alt || "")}" loading="lazy">
           ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ""}</figure>`;
